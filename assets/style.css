@@ -385,3 +385,25 @@ h2,h1.titre{font-size:clamp(44px,7vw,96px)}
 .cliche .note{top:-24px;right:auto;left:40%}
 #une .carte:first-child:after{inset:16px -4px auto;height:calc(100% - 150px)}
 .planche .note{color:var(--rouge2)}
+html,body{overflow-x:clip}
+.carte,.video,.cliche{min-width:0}
+.onglets{overflow-x:auto}
+/* La loupe : le cliché au centre de l'écran se développe en couleur */
+.carte .scene,.cliche .scene{filter:grayscale(1) contrast(1.12) brightness(.82)}
+.carte.developpe .scene,.cliche.developpe .scene,.video.developpe .vue{filter:none}
+.carte .infos h3,.cliche b{transition:color .6s}
+.carte.developpe h3,.cliche.developpe b{color:#fff}
+.carte.developpe .infos:before{color:var(--rouge)}
+@media(max-width:900px){
+  .planche .grille-tete{grid-template-columns:1fr;gap:22px}
+  .planche h1{font-size:clamp(50px,14vw,72px)}
+  .planche .note{margin-bottom:10px}
+  .cliche{width:72vw}
+  .cliche .scene{height:min(78vw,330px)}
+  .cliche .scene>*{transform:scale(.5) translateY(4%)}
+  .cliche .scene>.fen{transform:scale(.5) translateY(30%)}
+  .bande-rail{animation-duration:55s}
+  .carte .scene{height:min(92vw,380px)}
+  .carte .scene>*{transform:scale(.6) translateY(6%)}
+  .carte .scene>.fen{transform:scale(.6) translateY(20%)}
+}

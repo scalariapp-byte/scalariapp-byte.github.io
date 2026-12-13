@@ -92,3 +92,17 @@
   });
   addEventListener('pageshow', () => document.body.classList.remove('sort'));
 })();
+
+/* Loupe : développe en couleur le cliché qui passe au centre de l'écran (téléphone et ordinateur). */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const bascule = es => es.forEach(e => e.target.classList.toggle('developpe', e.isIntersecting));
+  const vertical = new IntersectionObserver(bascule, { rootMargin: '-38% 0px -38% 0px' });
+  const horizontal = new IntersectionObserver(bascule, { rootMargin: '0px -36% 0px -36%' });
+  const suivre = () => {
+    document.querySelectorAll('.carte:not([data-loupe]),.video:not([data-loupe])').forEach(e => { e.dataset.loupe = 1; vertical.observe(e); });
+    document.querySelectorAll('.cliche:not([data-loupe])').forEach(e => { e.dataset.loupe = 1; horizontal.observe(e); });
+  };
+  suivre();
+  new MutationObserver(suivre).observe(document.body, { childList: true, subtree: true });
+})();
