@@ -4317,7 +4317,12 @@ addEventListener('load', () => setTimeout(() => {
 #jo-liste,#jo-cote{touch-action:pan-x pan-y!important}
 #jo-liste{padding:8px 10px 70px!important;min-height:0;-webkit-overflow-scrolling:touch}
 .ac-stats{grid-template-columns:repeat(2,1fr)!important}
-.ac-projets,.ac-bas{grid-template-columns:1fr!important}
+.ac-projets,.ac-bas{grid-template-columns:minmax(0,1fr)!important}
+.ac,.ac>*,.ac-bas>*,.ac-projets>*{min-width:0!important;max-width:100%}
+.ac-raccourcis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.ac-rac{min-width:0!important}.ac-rac span,.ac-rac b{min-width:0;overflow-wrap:anywhere}
+.jo-barre{flex-wrap:wrap!important;justify-content:flex-start!important}
+.jo-barre>*{min-width:0;max-width:100%}
 .ac-hero{padding:18px!important}
 .ac-hero h1,.ac-hero h2{font-size:26px!important;line-height:1.15!important}
 #jo-liste.images{grid-template-columns:repeat(2,1fr)!important}
