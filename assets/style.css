@@ -490,3 +490,6 @@ html,body{overflow-x:clip}
 .parle p{margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.45;flex:1 1 280px}
 .parle b{display:block;font-size:1.25em;margin-bottom:4px}
 .parle .btn{flex:none}
+/* Maquettes larges (PC) centrées dans les cartes, même sur mobile */
+.carte .scene,.cliche .scene{grid-template-columns:minmax(0,1fr)}
+.carte .scene>*,.cliche .scene>*{justify-self:center}
