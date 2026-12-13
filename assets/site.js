@@ -19,19 +19,18 @@
 
   document.body.insertAdjacentHTML('afterbegin', `<header class="entete"><div class="l">
     <a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>
-    <nav class="liens">${PAGES.map(p => `<a href="${racine}${p[0]}"${p[2] === ici ? ' class="ici"' : ''}>${p[1]}</a>`).join('')}</nav>
+    <nav class="liens">${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}"${p[2] === ici ? ' class="ici"' : ''}>${p[1]}</a>`).join('')}</nav>
     <button class="chercher" type="button" aria-label="Rechercher">${ICO.loupe}<span>Rechercher…</span><kbd>Ctrl K</kbd></button>
-    <button class="burger" type="button" aria-label="Menu"><i></i></button>
+    <a class="bobine-btn" href="${racine}index.html#bobine" aria-label="Choisir une page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="12" cy="17.4" r="2.2"/><circle cx="6.6" cy="12" r="2.2"/><circle cx="17.4" cy="12" r="2.2"/></svg></a>
   </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `<footer class="pied"><div class="l">
     <div><a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p style="margin:12px 0 0;max-width:330px">Des applis simples, faites avec l'IA. Code ouvert sous licence libre.</p></div>
-    <nav>${PAGES.map(p => `<a href="${racine}${p[0]}">${p[1]}</a>`).join('')}</nav>
+    <nav>${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}">${p[1]}</a>`).join('')}</nav>
     <div class="icones"><a href="${R.youtube}" aria-label="YouTube">${ICO.yt}</a><a href="${R.tiktok}" aria-label="TikTok">${ICO.tt}</a><a href="${R.discord}" aria-label="Discord">${ICO.dc}</a><a href="${R.github}" aria-label="GitHub">${ICO.gh}</a></div>
   </div><div class="l" style="margin-top:30px">© ${new Date().getFullYear()} MyBlackWhite</div></footer>
   <div class="rech" role="dialog" aria-label="Recherche"><div class="boite"><label>${ICO.loupe}<input placeholder="Chercher une appli, une page, une vidéo…" autocomplete="off"></label><div class="res"></div></div></div>`);
 
   const ent = document.querySelector('.entete');
-  ent.querySelector('.burger').onclick = () => ent.classList.toggle('menu-ouvert');
 
   /* Recherche */
   const rech = document.querySelector('.rech'), champ = rech.querySelector('input'), res = rech.querySelector('.res');
@@ -89,9 +88,49 @@
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
     const u = new URL(a.href, location.href);
     if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
-    e.preventDefault(); document.body.classList.add('sort'); setTimeout(() => location.href = u.href, 160);
+    e.preventDefault();
+    if (a.dataset.film && !calme) return window.film(u.href, a.dataset.film);
+    document.body.classList.add('sort'); setTimeout(() => location.href = u.href, 160);
   });
-  addEventListener('pageshow', () => document.body.classList.remove('sort'));
+  addEventListener('pageshow', () => { document.body.classList.remove('sort'); document.querySelectorAll('.projo').forEach(p => p.remove()); });
+
+  /* Bobine : la pellicule défile comme dans un vieux projecteur jusqu'à la page choisie */
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOMS = PAGES.map(p => p[1]);
+  const image = (t, n) => `<div class="projo-img"><div class="projo-cadre"><span class="projo-num">${String(n).padStart(2, '0')}A ▸ MBW 400 NOIR</span><b>${esc(t)}</b></div></div>`;
+  window.film = (href, titre) => {
+    const n = NOMS.indexOf(titre) + 1 || 1;
+    const avant = Array.from({ length: 9 }, (_, i) => NOMS[(n + i * 3) % NOMS.length]);
+    const p = document.createElement('div');
+    p.className = 'projo';
+    p.innerHTML = `<div class="projo-rail">${avant.map((t, i) => image(t, (n + i * 3) % NOMS.length + 1)).join('')}${image(titre, n)}</div>`;
+    document.body.appendChild(p);
+    const rail = p.firstChild, h = innerHeight;
+    rail.animate([
+      { transform: 'translateY(0)', filter: 'blur(0)' },
+      { transform: `translateY(${-h * 2.5}px)`, filter: 'blur(4px)', offset: .3 },
+      { transform: `translateY(${-h * 8.6}px)`, filter: 'blur(2px)', offset: .78 },
+      { transform: `translateY(${-h * 9.06}px)`, filter: 'blur(0)', offset: .9 },
+      { transform: `translateY(${-h * 9}px)`, filter: 'blur(0)' }
+    ], { duration: 1150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' });
+    try { sessionStorage.setItem('film', JSON.stringify([titre, n])); } catch (e) {}
+    setTimeout(() => location.href = href, 1250);
+  };
+  try {
+    const f = JSON.parse(sessionStorage.getItem('film') || 'null');
+    sessionStorage.removeItem('film');
+    if (f && !calme) {
+      const p = document.createElement('div');
+      p.className = 'projo arrive';
+      p.innerHTML = `<div class="projo-rail">${image(f[0], f[1])}</div>`;
+      document.body.appendChild(p);
+      setTimeout(() => {
+        p.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
+        p.firstChild.animate([{ transform: 'translateY(0)', filter: 'blur(0)' }, { transform: 'translateY(-105%)', filter: 'blur(5px)' }], { duration: 520, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });
+        setTimeout(() => p.remove(), 720);
+      }, 260);
+    }
+  } catch (e) {}
 })();
 
 /* Loupe : développe en couleur le cliché qui passe au centre de l'écran (téléphone et ordinateur). */

@@ -493,3 +493,34 @@ html,body{overflow-x:clip}
 /* Maquettes larges (PC) centrées dans les cartes, même sur mobile */
 .carte .scene,.cliche .scene{grid-template-columns:minmax(0,1fr)}
 .carte .scene>*,.cliche .scene>*{justify-self:center}
+/* ===== Bobine : navigation de l'accueil ===== */
+.entete .burger{display:none!important}
+.bobine-btn{display:none;margin-left:0;width:42px;height:42px;border-radius:11px;border:1px solid var(--b);color:var(--t);place-items:center}
+.bobine-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.bobine-btn:hover svg,.bobine-btn:active svg{transform:rotate(180deg)}
+@media(max-width:1000px){.bobine-btn{display:grid}}
+.bobine-s{padding:clamp(60px,8vw,100px) 0 30px;scroll-margin-top:70px}
+.bobine{--trou:linear-gradient(#ecebe7,#ecebe7) center 6px/10px 13px repeat-y;position:relative;max-width:680px;margin:30px auto 0;padding:6px 40px;background:#050505;border-radius:3px;box-shadow:0 30px 60px -30px #000}
+.bobine:before,.bobine:after{content:"";position:absolute;top:0;bottom:0;width:40px;left:0;background:linear-gradient(#ecebe7,#ecebe7) 50% 8px/11px 14px repeat-y;-webkit-mask:linear-gradient(#000 0 0);mask:repeating-linear-gradient(#000 0 14px,transparent 14px 28px) 0 8px;background:#ecebe7;opacity:.92;clip-path:inset(0 14px)}
+.bobine:after{left:auto;right:0}
+.bobine a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:24px 20px;margin:8px 0;background:#1a1a18;border-radius:2px;color:var(--t);text-decoration:none;position:relative;transition:background .3s}
+.bobine a+a{margin-top:10px}
+.bobine .n{font-weight:800;font-size:12px;letter-spacing:.22em;color:var(--rouge)}
+.bobine b{display:block;font-size:clamp(30px,7vw,46px);font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.95}
+.bobine small{display:block;color:var(--d);font-size:14px;margin-top:6px}
+.bobine .f{font-size:20px;color:var(--rouge);transition:transform .3s}
+.bobine a:hover,.bobine a:focus-visible{background:#262623}
+.bobine a:hover .f{transform:translateX(5px)}
+@media(max-width:520px){.bobine{padding:4px 30px}.bobine:before,.bobine:after{width:30px;clip-path:inset(0 10px)}.bobine a{padding:20px 14px;gap:12px}}
+/* Projecteur */
+.projo{position:fixed;inset:0;z-index:9999;background:#050505;overflow:hidden;pointer-events:all}
+.projo:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,#000c 100%),repeating-linear-gradient(90deg,transparent 0 37vw,#ffffff10 37vw calc(37vw + 1px),transparent 0 100vw);animation:scintille .12s steps(2) infinite}
+@keyframes scintille{0%{opacity:.75}50%{opacity:1}100%{opacity:.85}}
+.projo-rail{position:absolute;left:0;right:0;top:0;will-change:transform}
+.projo-img{height:100vh;box-sizing:border-box;padding:3vh 52px;position:relative;border-bottom:6px solid #000}
+.projo-img:before,.projo-img:after{content:"";position:absolute;top:0;bottom:0;width:52px;left:0;background:#ecebe7;mask:repeating-linear-gradient(#000 0 18px,transparent 18px 38px) 0 10px;-webkit-mask:repeating-linear-gradient(#000 0 18px,transparent 18px 38px) 0 10px;clip-path:inset(0 18px)}
+.projo-img:after{left:auto;right:0}
+.projo-cadre{height:100%;background:#d9d7d1;border-radius:3px;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 7vw;color:#121211;filter:contrast(1.1);position:relative;overflow:hidden}
+.projo-cadre:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#0000 0 60%,#0003),repeating-radial-gradient(circle at 70% 20%,#0000 0 3px,#00000008 3px 4px)}
+.projo-num{font-weight:800;font-size:13px;letter-spacing:.24em;color:#b81c20}
+.projo-cadre b{font-size:clamp(54px,15vw,140px);font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.88;overflow-wrap:anywhere}
