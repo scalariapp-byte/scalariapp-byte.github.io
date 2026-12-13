@@ -465,5 +465,5 @@ html,body{overflow-x:clip}
   .menu-ouvert .liens{position:fixed;top:66px;bottom:0;background:var(--fond);padding:30px 6vw;gap:4px;overflow-y:auto;border:0;z-index:60}
   .menu-ouvert .liens a{align-self:flex-start;padding:8px 2px;font-size:clamp(30px,9vw,44px);font-stretch:62%;font-weight:900;letter-spacing:0;color:var(--t)}
   .menu-ouvert .liens a.ici{color:var(--rouge);background:none!important}
-  body:has(.menu-ouvert){overflow:hidden}
+  html:has(.menu-ouvert){overflow:hidden}
 }
