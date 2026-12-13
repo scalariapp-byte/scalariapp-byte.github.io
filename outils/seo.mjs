@@ -68,7 +68,7 @@ for (const a of apps) {
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: ORGA,
     }, fil(['Applis', 'applis.html'], [a.nom, f])] },
   });
-  h = h.replace('<script src="assets/apps.js">', `<script>window.ID=${JSON.stringify(a.id)}</script><script src="assets/apps.js">`)
+  h = h.replace(/<script src="assets\/apps\.js(\?v=[0-9a-f]+)?">/, m => `<script>window.ID=${JSON.stringify(a.id)}</script>${m}`)
     .replace(/<div class="l" id="haut">[\s\S]*?<\/div><\/div>/, `<div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / ${esc(TYPES[a.type])}</div><h1>${esc(a.nom)}</h1><p class="desc">${esc(a.desc)}</p><ul>${a.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul></div></div></div>`);
   ecrire(f, h);
 }
