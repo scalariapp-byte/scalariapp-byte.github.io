@@ -40,8 +40,8 @@ h1,h2,h3{letter-spacing:-.03em;line-height:1.08;margin:0}
 h2,h1.titre{font-size:clamp(32px,4.6vw,52px);margin:14px 0 14px}
 .sous{color:var(--d);font-size:18px;max-width:640px;margin:0 0 40px}
 section{padding:110px 0}
-.degrade{background:linear-gradient(100deg,#fff 10%,#a1a1aa 50%,#fff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 6s linear infinite}
-@keyframes brille{to{background-position:-200% 0}}
+
+
 
 /* Accueil */
 .hero{position:relative;padding:90px 0 70px;overflow:hidden}
@@ -271,7 +271,6 @@ h1,h2,h3{font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacin
 h2,h1.titre{font-size:clamp(44px,7vw,96px)}
 .sur{display:none}
 .sous{color:var(--d);max-width:62ch}
-.degrade{background:none;-webkit-text-fill-color:currentColor;color:inherit;animation:none}
 .note{font-family:"Permanent Marker",cursive;color:var(--rouge);font-weight:400;text-transform:none;letter-spacing:0;line-height:1.1}
 
 /* En-tête : le bord imprimé de la pellicule */
