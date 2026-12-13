@@ -407,3 +407,18 @@ html,body{overflow-x:clip}
   .carte .scene>*{transform:scale(.6) translateY(6%)}
   .carte .scene>.fen{transform:scale(.6) translateY(20%)}
 }
+/* Accueil : trois rayons et le contact */
+.portes{padding:clamp(60px,8vw,100px) 0 30px}
+.portes-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.porte{position:relative;display:flex;align-items:flex-end;gap:16px;padding:44px 22px 22px;background:var(--c);border-radius:3px;min-height:190px;transition:background .3s}
+.porte:before{content:"";position:absolute;left:0;right:0;top:6px;height:18px;background:var(--perfo) 0 0/26px 18px repeat-x}
+.porte b{font-stretch:62%;font-weight:900;font-size:clamp(80px,9vw,120px);line-height:.8;color:var(--t)}
+.porte strong{display:block;font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:28px;line-height:1}
+.porte small{color:var(--d);font-size:14px}
+.porte strong{background:var(--trait) 0 100%/0 8px no-repeat;padding-bottom:6px;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
+.porte:hover{background:var(--c2)}
+.porte:hover strong,.porte:focus-visible strong{background-size:100% 8px}
+.porte:hover b{color:var(--rouge)}
+.rejoindre{padding:40px 0 clamp(70px,9vw,110px)}
+.reseaux{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+@media(max-width:900px){.portes-g{grid-template-columns:1fr}.porte{min-height:0;padding-top:40px}.reseaux{grid-template-columns:1fr 1fr}}

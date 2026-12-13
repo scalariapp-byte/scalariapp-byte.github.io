@@ -71,6 +71,10 @@ for (const a of apps) {
   ecrire(f, h);
 }
 
+// Supprimer les fiches des applis retirées de apps.js
+const garder = new Set(apps.map(fichierApp));
+for (const f of fs.readdirSync(RACINE)) if (/^appli-.+\.html$/.test(f) && !garder.has(f)) { fs.unlinkSync(path.join(RACINE, f)); console.log('supprimé :', f); }
+
 // 3. Catalogue : liens en dur (le script les remplace par les cartes animées)
 ecrire('applis.html', lire('applis.html').replace(/<div class="grille" id="g">[\s\S]*?<\/div><p class="vide"/,
   `<div class="grille" id="g">${APPS.map(a => `<a class="carte" href="${fichierApp(a)}"><div class="infos"><span class="puce">${esc(TYPES[a.type])}</span><h3>${esc(a.nom)}</h3><p>${esc(a.court)}</p></div></a>`).join('')}</div><p class="vide"`));

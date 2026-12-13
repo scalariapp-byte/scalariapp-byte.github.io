@@ -1,6 +1,6 @@
 /* En-tête, pied de page, recherche et animations communes à toutes les pages. */
 (() => {
-  const ici = document.body.dataset.page || '';
+  let ici = document.body.dataset.page || '';
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   window.esc = esc;
   const ICO = {
@@ -13,8 +13,9 @@
   window.ICO = ICO;
   window.RESEAUX = { youtube: 'https://www.youtube.com/@myblackwhite.officiel', tiktok: 'https://www.tiktok.com/@myblackwhite.officiel', discord: 'https://discord.gg/JAg7dEp3c', github: 'https://github.com/scalariapp-byte' };
   const R = window.RESEAUX;
-  const PAGES = [['index.html', 'Accueil', 'accueil'], ['applis.html', 'Applis', 'applis'], ['kalvessor.html', 'Kalvessor', 'kalvessor'], ['videos.html', 'Vidéos', 'videos'], ['demo/', 'Essayer Assistant IA', 'demo']];
+  const PAGES = [['index.html', 'Accueil', 'accueil'], ['applis.html?t=android', 'Android', 'android'], ['applis.html?t=windows', 'PC', 'windows'], ['applis.html?t=web', 'Web', 'web'], ['kalvessor.html', 'Kalvessor', 'kalvessor'], ['videos.html', 'Vidéos', 'videos'], ['demo/', 'Essayer Assistant IA', 'demo']];
   const racine = document.body.dataset.racine || '';
+  if (ici === 'applis') { const app = window.ID && (window.APPS || []).find(x => x.id === window.ID); ici = app ? app.type : new URLSearchParams(location.search).get('t') || ''; }
 
   document.body.insertAdjacentHTML('afterbegin', `<header class="entete"><div class="l">
     <a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>

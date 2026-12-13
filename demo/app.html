@@ -3,7 +3,7 @@
 <head>
 <script src="demo-donnees.js"></script>
 <style>#demo-bandeau{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:999999;background:#7c5cff;color:#fff;font:600 13px system-ui;padding:8px 16px;border-radius:20px;box-shadow:0 6px 20px #0006}#demo-bandeau a{color:#fff}</style>
-<meta charset="utf-8">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Assistant IA</title><script>localStorage.setItem('theme','sombre')</script><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%237c5cff%22/%3E%3Cpath d=%22M32 12l5 15 15 5-15 5-5 15-5-15-15-5 15-5z%22 fill=%22white%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="explorateur.css">
 <style>
@@ -1628,7 +1628,7 @@
   <div class="fenetre" id="fen-camera">
     <div class="titre-fen"><div class="feux"><button class="rouge" title="Fermer"></button><button class="jaune" title="Réduire" tabindex="-1"></button><button class="vert" tabindex="-1"></button></div><div class="t">Appareil photo</div></div>
     <video id="ca-video" autoplay playsinline muted></video><div id="ca-msg"></div><div id="ca-flash"></div>
-    <div class="ca-barre"><img id="ca-mini" alt=""><button id="ca-declencheur" title="Prendre une photo (Espace)"></button><span id="ca-info"></span></div>
+    <div class="ca-barre"><img loading="lazy" id="ca-mini" alt=""><button id="ca-declencheur" title="Prendre une photo (Espace)"></button><span id="ca-info"></span></div>
     <button id="ca-ameliore" title="Lumière, contraste, moins de grain, plus net"></button>
   </div>
   <div class="fenetre" id="fen-photos">
@@ -1650,11 +1650,11 @@
         <label class="bo-cherche"><svg viewBox="0 0 24 24"><path d="M10 3a7 7 0 0 1 5.6 11.2l5 5-1.4 1.4-5-5A7 7 0 1 1 10 3zm0 2a5 5 0 1 0 0 10 5 5 0 0 0 0-10z"/></svg>
           <input id="bo-recherche" type="search" placeholder="Rechercher ou coller un lien" autocomplete="off"></label>
         <div id="bo-nav"></div>
-        <div class="bo-pied"><img src="boutique.jpg" alt=""><div><b>Boutique</b><small>Debian et GitHub</small></div></div>
+        <div class="bo-pied"><img loading="lazy" src="boutique.jpg" alt=""><div><b>Boutique</b><small>Debian et GitHub</small></div></div>
       </nav>
       <div class="bo-corps" id="bo-corps"></div>
     </div>
-    <div id="bo-zoom"><img alt=""></div>
+    <div id="bo-zoom"><img loading="lazy" alt=""></div>
   </div>
 
   <div class="fenetre" id="fen-pi">
@@ -2017,27 +2017,27 @@
   </div>
 
   <!-- Dock -->
-  <img id="fond-appli" alt="" draggable="false">
+  <img loading="lazy" id="fond-appli" alt="" draggable="false">
   <div id="bord-bas"></div>
   <div id="dock" class="cache">
     <button class="app launchpad" id="app-launchpad" title="Toutes les applis"><svg viewBox="0 0 64 64"><defs><linearGradient id="lpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5e9bff"/><stop offset="1" stop-color="#7a4dff"/></linearGradient></defs><rect x="2" y="2" width="60" height="60" rx="14" fill="url(#lpg)"/><g fill="#fff"><rect x="12" y="12" width="11" height="11" rx="3.2"/><rect x="26.5" y="12" width="11" height="11" rx="3.2" opacity=".85"/><rect x="41" y="12" width="11" height="11" rx="3.2" opacity=".7"/><rect x="12" y="26.5" width="11" height="11" rx="3.2" opacity=".85"/><rect x="26.5" y="26.5" width="11" height="11" rx="3.2"/><rect x="41" y="26.5" width="11" height="11" rx="3.2" opacity=".85"/><rect x="12" y="41" width="11" height="11" rx="3.2" opacity=".7"/><rect x="26.5" y="41" width="11" height="11" rx="3.2" opacity=".85"/><rect x="41" y="41" width="11" height="11" rx="3.2"/></g></svg><span class="nom">Applis</span><span class="point"></span></button>
     <button class="app netflix" data-site="netflix">N<span class="nom">Netflix</span><span class="point"></span></button>
     <button class="app youtube" data-site="youtube"><i></i><span class="nom">YouTube</span><span class="point"></span></button>
-    <button class="app word" data-site="word"><img src="word.png" alt=""><span class="nom">Word</span><span class="point"></span></button>
-    <button class="app powerpoint" data-site="powerpoint"><img src="powerpoint.webp" alt=""><span class="nom">PowerPoint</span><span class="point"></span></button>
-    <button class="app chrome" id="app-chrome"><img src="falkon.png" alt=""><span class="nom">Falkon</span><span class="point"></span></button>
-    <button class="app pi" id="app-pi"><img src="pi.png" alt=""><span class="nom">Pi 5</span><span class="point"></span></button>
+    <button class="app word" data-site="word"><img loading="lazy" src="word.png" alt=""><span class="nom">Word</span><span class="point"></span></button>
+    <button class="app powerpoint" data-site="powerpoint"><img loading="lazy" src="powerpoint.webp" alt=""><span class="nom">PowerPoint</span><span class="point"></span></button>
+    <button class="app chrome" id="app-chrome"><img loading="lazy" src="falkon.png" alt=""><span class="nom">Falkon</span><span class="point"></span></button>
+    <button class="app pi" id="app-pi"><img loading="lazy" src="pi.png" alt=""><span class="nom">Pi 5</span><span class="point"></span></button>
     <button class="app fichiers" id="app-fichiers"><span class="nom">Fichiers</span><span class="point"></span></button>
-    <button class="app claude" id="app-claude"><img src="claude.png" alt=""><span class="nom">Claude</span><span class="point"></span></button>
+    <button class="app claude" id="app-claude"><img loading="lazy" src="claude.png" alt=""><span class="nom">Claude</span><span class="point"></span></button>
     <button class="app terminal" id="app-terminal"><b>&gt;_</b><span class="nom">Terminal</span><span class="point"></span></button>
     <button class="app journal" id="app-journal"><svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6zM9 8h7M9 11.5h7M9 15h4"/><path d="M6 3v18" stroke-width="2.4"/></svg><span class="nom">Assistant IA</span><span class="point"></span></button>
     <button class="app camera" id="app-camera"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="13" rx="3" fill="#3a3a3c"/><path d="M8.5 6.5l1.4-2.3h4.2l1.4 2.3" fill="#3a3a3c"/><circle cx="12" cy="13" r="4.3" fill="#1c1c1e" stroke="#8e8e93" stroke-width="1.2"/><circle cx="12" cy="13" r="2.2" fill="#0a84ff"/><circle cx="18" cy="9.3" r=".9" fill="#ffd60a"/></svg><span class="nom">Appareil photo</span><span class="point"></span></button>
     <button class="app photos" id="app-photos"><svg viewBox="0 0 24 24"><g><ellipse cx="12" cy="6.6" rx="2.6" ry="4.2" fill="#f9c74f"/><ellipse cx="12" cy="17.4" rx="2.6" ry="4.2" fill="#4cc9f0"/><ellipse cx="6.6" cy="12" rx="4.2" ry="2.6" fill="#f94144"/><ellipse cx="17.4" cy="12" rx="4.2" ry="2.6" fill="#90be6d"/><ellipse cx="8.2" cy="8.2" rx="2.6" ry="4.2" transform="rotate(-45 8.2 8.2)" fill="#f8961e" opacity=".9"/><ellipse cx="15.8" cy="15.8" rx="2.6" ry="4.2" transform="rotate(-45 15.8 15.8)" fill="#577590" opacity=".9"/><ellipse cx="15.8" cy="8.2" rx="2.6" ry="4.2" transform="rotate(45 15.8 8.2)" fill="#43aa8b" opacity=".9"/><ellipse cx="8.2" cy="15.8" rx="2.6" ry="4.2" transform="rotate(45 8.2 15.8)" fill="#b5179e" opacity=".9"/></g></svg><span class="nom">Photos</span><span class="point"></span></button>
-    <button class="app boutique" id="app-boutique"><img src="boutique.jpg" alt="" draggable="false"><span class="nom">Boutique</span><span class="point"></span></button>
+    <button class="app boutique" id="app-boutique"><img loading="lazy" src="boutique.jpg" alt="" draggable="false"><span class="nom">Boutique</span><span class="point"></span></button>
     <span id="dock-installees"></span>
     <span id="dock-autres"></span>
     <div class="sep-dock"></div>
-    <button class="app reglages" id="app-reglages"><img src="reglages.png" alt="">
+    <button class="app reglages" id="app-reglages"><img loading="lazy" src="reglages.webp" alt="">
       <span class="nom">Réglages</span></button>
   </div>
 
@@ -2082,7 +2082,7 @@
     z.innerHTML = '';
     liste.forEach(it => {
       const b = document.createElement('button'); b.className = 'item';
-      b.innerHTML = '<span class="coche"></span>' + (it.icone ? '<img class="mi-ic" alt="">' : '<span class="mi-ic"></span>') + '<span class="t"></span>';
+      b.innerHTML = '<span class="coche"></span>' + (it.icone ? '<img loading="lazy" class="mi-ic" alt="">' : '<span class="mi-ic"></span>') + '<span class="t"></span>';
       b.querySelector('.coche').textContent = it.coche ? '✓' : '';
       if (it.icone) { const im = b.querySelector('img'); im.src = it.icone; im.onerror = () => { im.style.visibility = 'hidden'; }; }
       b.querySelector('.t').textContent = it.t;
@@ -2360,7 +2360,7 @@
     if (fen && estOuverte(fen)) liste.unshift({ t: fen === 'fen-claude' ? 'Claude Code' : FENETRES[fen].nom, coche: fenActive === fen, f: () => OUVRIR_APP[fen]() });
     liste.forEach(it => {
       const b = document.createElement('button'); b.className = 'item';
-      b.innerHTML = '<span class="coche"></span>' + (it.icone ? '<img class="mi-ic" alt="">' : '<span class="mi-ic"></span>') + '<span class="t"></span>';
+      b.innerHTML = '<span class="coche"></span>' + (it.icone ? '<img loading="lazy" class="mi-ic" alt="">' : '<span class="mi-ic"></span>') + '<span class="t"></span>';
       b.querySelector('.coche').textContent = it.coche ? '✓' : '';
       if (it.icone) { const im = b.querySelector('img'); im.src = it.icone; im.onerror = () => { im.style.visibility = 'hidden'; }; }
       b.querySelector('.t').textContent = it.t.length > 42 ? it.t.slice(0, 42) + '…' : it.t;
@@ -2738,7 +2738,7 @@
   function afficherJoints() {
     document.querySelectorAll('#cl-joints, .dx-joints').forEach(z => {
     z.innerHTML = clJoints.map((j, i) => `<span class="cl-joint${j.erreur ? ' ko' : ''}">` +
-      (j.apercu ? `<img src="${j.apercu}" alt="">` : '📎 ') + `<span class="n">${echapper(j.nom)}</span>` +
+      (j.apercu ? `<img loading="lazy" src="${j.apercu}" alt="">` : '📎 ') + `<span class="n">${echapper(j.nom)}</span>` +
       (j.envoi ? ROUE : j.erreur ? ' <em>échec</em>' : '') + `<button type="button" data-i="${i}" title="Retirer">&times;</button></span>`).join('');
     z.style.display = clJoints.length ? '' : 'none';
     z.querySelectorAll('button').forEach(b => b.onclick = () => { clJoints.splice(+b.dataset.i, 1); afficherJoints(); ajusterSaisie(); });
@@ -3250,7 +3250,7 @@
     for (const w of liste) {
       const nom = w.classe || w.app, b = document.createElement('button');
       b.className = 'app autre lance'; b.title = w.titre; b.dataset.app = w.app;
-      b.innerHTML = '<span class="ic"><img alt="" draggable="false"><b></b></span><span class="nom"></span><span class="point"></span>';
+      b.innerHTML = '<span class="ic"><img loading="lazy" alt="" draggable="false"><b></b></span><span class="nom"></span><span class="point"></span>';
       b.querySelector('.nom').textContent = nom.charAt(0).toUpperCase() + nom.slice(1);
       b.querySelector('b').textContent = nom.charAt(0).toUpperCase();
       const img = b.querySelector('img');
@@ -4249,7 +4249,7 @@
     if (!els.length) g.innerHTML = '<div class="mc"><span>Aucune app ouverte</span></div>';
     els.forEach(o => {
       const b = document.createElement('button'); b.className = 'mc';
-      b.innerHTML = `<div class="v">${o.v ? `<img class="ap" src="${o.v}" alt="">` : ''}</div><div class="logo"></div><span>${echapper(o.t)}</span>`;
+      b.innerHTML = `<div class="v">${o.v ? `<img loading="lazy" class="ap" src="${o.v}" alt="">` : ''}</div><div class="logo"></div><span>${echapper(o.t)}</span>`;
       if (o.fen) missionClone(b.querySelector('.v'), $(o.fen));
       else if (!o.v) b.querySelector('.v').textContent = o.t[0] || '?';
       // Logo : copie de l'icône du dock (sinon la 1re lettre)
@@ -4304,6 +4304,24 @@ addEventListener('load', () => setTimeout(() => {
 <style>body>*:not(#fen-journal):not(script){display:none!important}
 #fen-journal{display:flex!important;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-height:none!important;max-width:none!important;transform:none!important;border-radius:0!important;opacity:1!important}
 #fen-journal .titre-fen .feux{visibility:hidden}</style>
-<script>addEventListener('load',()=>{try{window.cacherFen=(id,...a)=>{};ouvrirJournal()}catch(e){console.error(e)}})</script>
+<style>@media(max-width:720px){
+#fen-journal .titre-fen{height:auto!important;min-height:40px;padding:6px 8px}
+#fen-journal .titre-fen .feux{display:none}
+#fen-journal .titre-fen .t{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;justify-content:flex-start;scrollbar-width:none}
+.jo-barre{padding:6px 8px;gap:6px}
+.jo-corps{flex-direction:column!important;min-height:0}
+#jo-cote{flex-direction:row!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;flex:none!important;overflow-x:auto;overflow-y:hidden;gap:6px;padding:6px 8px!important;border-right:0!important;border-bottom:1px solid rgba(127,127,127,.16);scrollbar-width:none}
+#jo-cote>button{width:auto!important;flex:none!important;white-space:nowrap;border-radius:999px!important;padding:6px 12px!important}
+#jo-cote .jc-nom{width:auto!important;overflow:visible!important}
+#jo-cote .jc-titre,#jo-cote .dx-quota{display:none!important}
+#jo-liste,#jo-cote{touch-action:pan-x pan-y!important}
+#jo-liste{padding:8px 10px 70px!important;min-height:0;-webkit-overflow-scrolling:touch}
+.ac-stats{grid-template-columns:repeat(2,1fr)!important}
+.ac-projets,.ac-bas{grid-template-columns:1fr!important}
+.ac-hero{padding:18px!important}
+.ac-hero h1,.ac-hero h2{font-size:26px!important;line-height:1.15!important}
+#jo-liste.images{grid-template-columns:repeat(2,1fr)!important}
+}</style>
+<script>addEventListener('DOMContentLoaded',()=>{try{window.cacherFen=(id,...a)=>{};ouvrirJournal()}catch(e){console.error(e)}})</script>
 </body>
 </html>
