@@ -13,4 +13,13 @@ for (const p of pages) {
   for (const f of fichiers) s = s.replace(new RegExp(`((?:\\.\\./)?${f.replace('.', '\\.')})(\\?v=[0-9a-f]+)?(?=["'])`, 'g'), `$1?v=${v[f]}`);
   if (s !== avant) { writeFileSync(p, s); n++; }
 }
+// Démo : ses scripts (src="journal.js"…) et sa feuille de style, relatifs au dossier demo/
+{
+  const d = join(racine, 'demo'), page = join(d, 'app.html');
+  const avant = readFileSync(page, 'utf8');
+  const s = avant.replace(/(src|href)="([\w-]+\.(?:js|css))(\?v=[0-9a-f]+)?"/g, (m, a, f) => {
+    try { return `${a}="${f}?v=${createHash('sha1').update(readFileSync(join(d, f))).digest('hex').slice(0, 8)}"`; } catch { return m; }
+  });
+  if (s !== avant) { writeFileSync(page, s); n++; }
+}
 console.log(`versions : ${n} pages mises à jour`);
