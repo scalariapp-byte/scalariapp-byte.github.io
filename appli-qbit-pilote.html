@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qbit Pilote · Appli web gratuite · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
+<link rel="stylesheet" href="assets/style.css"><!--seo-->
+<meta name="description" content="Qbit Pilote : Une télécommande Bluetooth dans le navigateur pour le robot Qbit (micro:bit). Appli web gratuite et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-qbit-pilote.html">
+<meta property="og:type" content="article"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Qbit Pilote · Appli web gratuite · MyBlackWhite"><meta property="og:description" content="Qbit Pilote : Une télécommande Bluetooth dans le navigateur pour le robot Qbit (micro:bit). Appli web gratuite et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-qbit-pilote.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/logo.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Qbit Pilote","description":"Qbit Pilote se connecte en Bluetooth au robot Qbit depuis le navigateur, sans rien installer : direction, vitesse et phares.","operatingSystem":"Web","applicationCategory":"UtilitiesApplication","programmingLanguage":"HTML","url":"https://scalariapp-byte.github.io/appli-qbit-pilote.html","sameAs":"https://scalariapp-byte.github.io/qbit-pilote/","codeRepository":"https://github.com/scalariapp-byte/qbit-pilote","offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"publisher":{"@type":"Organization","@id":"https://scalariapp-byte.github.io/#orga","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","logo":"https://scalariapp-byte.github.io/assets/logo.png","sameAs":["https://www.youtube.com/@myblackwhite.officiel","https://www.tiktok.com/@myblackwhite.officiel","https://discord.gg/JAg7dEp3c","https://github.com/scalariapp-byte"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Applis","item":"https://scalariapp-byte.github.io/applis.html"},{"@type":"ListItem","position":2,"name":"Qbit Pilote","item":"https://scalariapp-byte.github.io/appli-qbit-pilote.html"}]}]}</script>
+<!--/seo-->
+</head>
+<body data-page="applis">
+<div class="fiche-hero"><div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / Appli web</div><h1>Qbit Pilote</h1><p class="desc">Qbit Pilote se connecte en Bluetooth au robot Qbit depuis le navigateur, sans rien installer : direction, vitesse et phares.</p><ul><li>Télécommande Bluetooth dans le navigateur</li><li>Pilote le robot Qbit (micro:bit)</li><li>Croix de direction et réglage de vitesse</li><li>Aucune installation</li></ul></div></div></div>
+<section style="padding-top:30px" id="code"><div class="l">
+  <span class="sur apparait">Le code</span>
+  <h2 class="apparait">Tout est ouvert</h2>
+  <p class="sous apparait">Le projet tel qu'il est sur GitHub : présentation, fichiers, versions et historique, sans quitter le site.</p>
+  <div class="gh apparait" id="gh"></div>
+</div></section>
+<section style="padding-top:20px"><div class="l"><span class="sur">À voir aussi</span><h2>D'autres applis</h2><div class="grille" id="autres" style="margin-top:30px"></div></div></section>
+<script>window.ID="qbit-pilote"</script><script src="assets/apps.js"></script><script src="assets/site.js"></script>
+<script>
+const id = window.ID || new URLSearchParams(location.search).get('a');
+const A = APPS.find(x => x.id === id) || APPS[0];
+if (A.page || !window.ID) location.replace(lienApp(A) + location.hash);
+document.body.style.setProperty('--a', A.a); document.body.style.setProperty('--a2', A.a2);
+const API = `https://api.github.com/repos/${GH}/${A.repo}`;
+
+document.getElementById('haut').innerHTML = `<div>
+  <div class="ariane apparait"><a href="applis.html">Applis</a> / <a href="applis.html?t=${A.type}">${TYPES[A.type]}</a></div>
+  <h1 class="apparait" data-d="60">${esc(A.nom)}</h1>
+  <p class="desc apparait" data-d="120">${esc(A.desc)}</p>
+  <ul class="apparait" data-d="180">${A.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
+  <div class="btns apparait" data-d="240">
+    ${A.demo ? `<a class="btn coul" href="${A.demo}">Essayer l'aperçu</a>` : ''}
+    ${A.telecharger ? `<a class="btn ${A.demo ? '' : 'coul'}" href="#code" data-onglet="versions">Télécharger</a>` : ''}
+    ${A.site ? `<a class="btn ${A.demo || A.telecharger ? '' : 'coul'}" href="${A.site}">Ouvrir l'appli web</a>` : ''}
+    <a class="btn" href="#code" data-onglet="fichiers">${ICO.gh.replace('<svg', '<svg class="ico" style="fill:currentColor;stroke:none"')} Voir le code</a>
+  </div></div>
+  <div class="vitrine apparait" data-d="100">${maquette(A)}</div>`;
+document.getElementById('autres').innerHTML = APPS.filter(x => x !== A).sort(() => Math.random() - .5).slice(0, 3).map((a, i) => `<a class="carte apparait" data-d="${i * 80}" href="${lienApp(a)}" style="--a:${a.a};--a2:${a.a2}"><div class="scene">${maquette(a)}</div><div class="infos"><span class="puce">${TYPES[a.type]}</span><h3>${esc(a.nom)}</h3><p>${esc(a.court)}</p></div></a>`).join('');
+
+/* GitHub, habillé aux couleurs du site */
+const gh = document.getElementById('gh');
+const cache = {};
+async function api(chemin, html) {
+  const cle = chemin + (html ? '#h' : '');
+  const k = 'gh:' + A.repo + ':' + cle;
+  if (cache[cle]) return cache[cle];
+  const s = sessionStorage.getItem(k); if (s) return cache[cle] = JSON.parse(s);
+  const r = await fetch(API + chemin, { headers: { Accept: html ? 'application/vnd.github.html+json' : 'application/vnd.github+json' } });
+  if (r.status === 403 || r.status === 429) throw new Error('limite');
+  if (!r.ok) throw new Error(r.status);
+  const v = html ? await r.text() : await r.json();
+  try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { }
+  return cache[cle] = v;
+}
+const taille = o => o < 1024 ? o + ' o' : o < 1048576 ? (o / 1024).toFixed(o < 10240 ? 1 : 0).replace('.', ',') + ' Ko' : (o / 1048576).toFixed(1).replace('.', ',') + ' Mo';
+const date = d => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const ICF = { dos: '<svg class="ico" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>', fic: '<svg class="ico" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5"/></svg>', dl: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>' };
+const erreur = e => `<p style="color:var(--d)">${e.message === 'limite' ? "GitHub limite le nombre de visites par heure. Réessaie un peu plus tard, ou" : "Impossible de joindre GitHub pour le moment. Tu peux"} <a href="${A.github}" style="color:var(--t);text-decoration:underline">ouvrir le projet sur GitHub</a>.</p>`;
+
+gh.innerHTML = `<div class="gh-tete"><span class="nom">${ICO.gh.replace('<svg', '<svg width="22" height="22" style="fill:currentColor"')} ${GH} / ${esc(A.repo)}</span><span class="stats" id="stats"></span></div>
+  <div class="onglets">${[['lisezmoi', 'Présentation'], ['fichiers', 'Fichiers'], ['versions', 'Versions'], ['histo', 'Historique']].map(o => `<button data-o="${o[0]}">${o[1]}<em id="n-${o[0]}" hidden></em></button>`).join('')}</div>
+  <div class="gh-corps" id="corps"></div>`;
+const corps = document.getElementById('corps');
+const ONGLETS = { lisezmoi: lisezmoi, fichiers: () => dossier(''), versions: versions, histo: histo };
+function onglet(o) {
+  gh.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('ici', b.dataset.o === o));
+  corps.innerHTML = '<div class="charge">Chargement depuis GitHub…</div>';
+  ONGLETS[o]().catch(e => corps.innerHTML = erreur(e));
+}
+gh.querySelectorAll('.onglets button').forEach(b => b.onclick = () => onglet(b.dataset.o));
+document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('click', () => onglet(b.dataset.onglet)));
+
+api('').then(r => {
+  document.getElementById('stats').innerHTML = [r.language, '★ ' + r.stargazers_count, r.license ? r.license.spdx_id : '', 'Mis à jour le ' + date(r.pushed_at)].filter(Boolean).map(esc).map(s => `<span>${s}</span>`).join('');
+}).catch(() => { });
+api('/releases?per_page=20').then(l => { const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
+
+async function lisezmoi() {
+  let h;
+  try { h = await api('/readme', true); } catch (e) { if (e.message == '404') { corps.innerHTML = `<p style="color:var(--d)">${esc(A.desc)}</p>`; return; } throw e; }
+  const d = document.createElement('div'); d.innerHTML = h;
+  d.querySelectorAll('script,style,iframe').forEach(x => x.remove());
+  d.querySelectorAll('h1').forEach(x => { const h = document.createElement('h2'); h.innerHTML = x.innerHTML; x.replaceWith(h); });
+  const base = `https://raw.githubusercontent.com/${GH}/${A.repo}/HEAD/`;
+  d.querySelectorAll('img').forEach(i => { const s = i.getAttribute('src') || ''; if (!/^(https?:|data:)/.test(s)) i.src = base + s.replace(/^\.?\//, ''); i.loading = 'lazy'; });
+  d.querySelectorAll('a[href]').forEach(a => { const s = a.getAttribute('href'); if (!/^(https?:|#|mailto:)/.test(s)) a.href = `${A.github}/blob/HEAD/${s.replace(/^\.?\//, '')}`; });
+  corps.innerHTML = ''; d.className = 'lisezmoi'; corps.append(d);
+}
+async function dossier(chemin) {
+  const l = await api('/contents/' + chemin);
+  l.sort((a, b) => (a.type !== 'dir') - (b.type !== 'dir') || a.name.localeCompare(b.name));
+  corps.innerHTML = filAriane(chemin) + `<div class="fichiers">${l.map((f, i) => `<button data-i="${i}" class="${f.type === 'dir' ? 'dos' : ''}">${f.type === 'dir' ? ICF.dos : ICF.fic}<span>${esc(f.name)}</span><small>${f.type === 'dir' ? '' : taille(f.size)}</small></button>`).join('')}</div>`;
+  corps.querySelectorAll('.fichiers button').forEach(b => b.onclick = () => { const f = l[b.dataset.i]; (f.type === 'dir' ? dossier(f.path) : fichier(f)).catch(e => corps.innerHTML = erreur(e)); });
+  brancheAriane();
+}
+function filAriane(chemin) {
+  const p = chemin ? chemin.split('/') : [];
+  return `<div class="chemin"><button data-c="">${esc(A.repo)}</button>${p.map((x, i) => ` / <button data-c="${esc(p.slice(0, i + 1).join('/'))}">${esc(x)}</button>`).join('')}</div>`;
+}
+function brancheAriane() { corps.querySelectorAll('.chemin button').forEach(b => b.onclick = () => dossier(b.dataset.c).catch(e => corps.innerHTML = erreur(e))); }
+async function fichier(f) {
+  const dossierParent = f.path.split('/').slice(0, -1).join('/');
+  const tete = filAriane(f.path) + `<div class="btns" style="margin-bottom:14px"><button class="btn" id="ret">← Retour</button><a class="btn" href="${f.download_url}" download>${ICF.dl} Télécharger</a><a class="btn" href="${f.html_url}">Ouvrir sur GitHub</a></div>`;
+  if (/\.(png|jpe?g|gif|webp|svg|ico)$/i.test(f.name)) corps.innerHTML = tete + `<div class="code" style="padding:20px;text-align:center"><img src="${f.download_url}" alt="${esc(f.name)}" style="max-height:560px"></div>`;
+  else if (f.size > 400000 || /\.(apk|aab|zip|jar|exe|dll|so|keystore|jks|pdf|mp4|mp3|woff2?|ttf)$/i.test(f.name)) corps.innerHTML = tete + `<p style="color:var(--d)">Ce fichier ne s'affiche pas ici (${taille(f.size)}). Utilise le bouton Télécharger.</p>`;
+  else {
+    corps.innerHTML = tete + '<div class="charge">Chargement…</div>';
+    const r = await api('/contents/' + f.path);
+    const txt = new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\n/g, '')), c => c.charCodeAt(0)));
+    corps.innerHTML = tete + `<div class="code"><pre>${txt.split('\n').map(l => `<span>${esc(l) || ' '}</span>`).join('')}</pre></div>`;
+  }
+  brancheAriane();
+  document.getElementById('ret').onclick = () => dossier(dossierParent).catch(e => corps.innerHTML = erreur(e));
+}
+async function versions() {
+  const l = await api('/releases?per_page=20');
+  if (!l.length) { corps.innerHTML = `<p style="color:var(--d)">Pas encore de version à télécharger. ${A.site ? `Tu peux utiliser <a href="${A.site}" style="color:var(--t);text-decoration:underline">l'appli web</a>.` : 'Le code est dans l\'onglet Fichiers.'}</p>`; return; }
+  corps.innerHTML = `<div class="versions">${l.map((v, i) => `<div class="version"><h4>${esc(v.name || v.tag_name)}${i === 0 ? '<em>Dernière version</em>' : ''}</h4><small>${esc(v.tag_name)} · ${date(v.published_at)}</small>${v.body ? `<p style="color:#d4d4d8;white-space:pre-line;margin:10px 0 0;font-size:14.5px">${esc(v.body.replace(/\*\*|__|`/g, '').slice(0, 600))}</p>` : ''}<div class="btns">${v.assets.sort((x, y) => /\.(apk|zip|exe|msi|aab)$/i.test(y.name) - /\.(apk|zip|exe|msi|aab)$/i.test(x.name)).map(f => `<a class="btn ${i === 0 ? 'coul' : ''}" href="${f.browser_download_url}">${ICF.dl} ${esc(f.name)} <small style="opacity:.75;font-weight:500">${taille(f.size)}</small></a>`).join('') || `<a class="btn" href="${v.html_url}">Voir sur GitHub</a>`}</div></div>`).join('')}</div>`;
+}
+async function histo() {
+  const l = await api('/commits?per_page=30');
+  corps.innerHTML = `<div class="histo">${l.map(c => `<a href="${c.html_url}"><code>${c.sha.slice(0, 7)}</code><b>${esc(c.commit.message.split('\n')[0])}</b><small>${date(c.commit.author.date)}</small></a>`).join('')}</div><div class="btns" style="margin-top:16px"><a class="btn" href="${A.github}/commits">Tout l'historique sur GitHub</a></div>`;
+}
+onglet(location.hash === '#versions' ? 'versions' : 'lisezmoi');
+</script>
+</body></html>

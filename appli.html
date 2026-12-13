@@ -13,10 +13,9 @@
 <section style="padding-top:20px"><div class="l"><span class="sur">À voir aussi</span><h2>D'autres applis</h2><div class="grille" id="autres" style="margin-top:30px"></div></div></section>
 <script src="assets/apps.js"></script><script src="assets/site.js"></script>
 <script>
-const id = new URLSearchParams(location.search).get('a');
+const id = window.ID || new URLSearchParams(location.search).get('a');
 const A = APPS.find(x => x.id === id) || APPS[0];
-if (A.page) location.replace(A.page);
-document.title = A.nom + ' · MyBlackWhite';
+if (A.page || !window.ID) location.replace(lienApp(A) + location.hash);
 document.body.style.setProperty('--a', A.a); document.body.style.setProperty('--a2', A.a2);
 const API = `https://api.github.com/repos/${GH}/${A.repo}`;
 
@@ -77,6 +76,7 @@ async function lisezmoi() {
   try { h = await api('/readme', true); } catch (e) { if (e.message == '404') { corps.innerHTML = `<p style="color:var(--d)">${esc(A.desc)}</p>`; return; } throw e; }
   const d = document.createElement('div'); d.innerHTML = h;
   d.querySelectorAll('script,style,iframe').forEach(x => x.remove());
+  d.querySelectorAll('h1').forEach(x => { const h = document.createElement('h2'); h.innerHTML = x.innerHTML; x.replaceWith(h); });
   const base = `https://raw.githubusercontent.com/${GH}/${A.repo}/HEAD/`;
   d.querySelectorAll('img').forEach(i => { const s = i.getAttribute('src') || ''; if (!/^(https?:|data:)/.test(s)) i.src = base + s.replace(/^\.?\//, ''); i.loading = 'lazy'; });
   d.querySelectorAll('a[href]').forEach(a => { const s = a.getAttribute('href'); if (!/^(https?:|#|mailto:)/.test(s)) a.href = `${A.github}/blob/HEAD/${s.replace(/^\.?\//, '')}`; });

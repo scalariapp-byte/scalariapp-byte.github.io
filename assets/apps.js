@@ -136,7 +136,7 @@ window.APPS = [
 
 window.APPS.forEach(a => { if (a.repo) a.github = `https://github.com/${GH}/${a.repo}`; });
 window.TYPES = { android: 'Appli Android', web: 'Appli web', windows: 'Logiciel PC' };
-window.lienApp = a => a.page || `appli.html?a=${a.id}`;
+window.lienApp = a => a.page || `appli-${a.id}.html`;
 window.maquette = a => a.forme === 'fen'
   ? `<div class="fen" style="--a:${a.a};--a2:${a.a2}"><div class="bar"><b></b><b></b><b></b><span>${a.titre || a.nom}</span></div><div class="corps">${a.ecran}</div></div>`
   : `<div class="tel" style="--a:${a.a};--a2:${a.a2}"><div class="ecran">${a.ecran}</div></div>`;

@@ -37,7 +37,7 @@ svg.ico{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-wi
 .sur{display:inline-flex;align-items:center;gap:8px;color:var(--d);font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .sur:before{content:"";width:22px;height:2px;background:currentColor}
 h1,h2,h3{letter-spacing:-.03em;line-height:1.08;margin:0}
-h2{font-size:clamp(32px,4.6vw,52px);margin:14px 0 14px}
+h2,h1.titre{font-size:clamp(32px,4.6vw,52px);margin:14px 0 14px}
 .sous{color:var(--d);font-size:18px;max-width:640px;margin:0 0 40px}
 section{padding:110px 0}
 .degrade{background:linear-gradient(100deg,#fff 10%,#a1a1aa 50%,#fff 90%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brille 6s linear infinite}
