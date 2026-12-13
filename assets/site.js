@@ -98,6 +98,15 @@
   const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const NOMS = PAGES.map(p => p[1]);
   const image = (t, n) => `<div class="projo-img"><div class="projo-cadre"><span class="projo-num">${String(n).padStart(2, '0')}A ▸ MBW 400 NOIR</span><b>${esc(t)}</b></div></div>`;
+  /* Réduit le titre jusqu'à ce que le mot le plus long tienne sans être coupé */
+  const ajuste = p => p.querySelectorAll('.projo-cadre b').forEach(b => {
+    const box = b.parentElement, max = box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) * 2;
+    let t = parseFloat(getComputedStyle(b).fontSize);
+    b.style.whiteSpace = 'nowrap';
+    const mot = () => Math.max(...b.textContent.split(/\s+/).map(m => { b.dataset.t ??= b.textContent; b.textContent = m; const w = b.scrollWidth; b.textContent = b.dataset.t; return w; }));
+    while (t > 24 && mot() > max) { t -= 4; b.style.fontSize = t + 'px'; }
+    b.style.whiteSpace = '';
+  });
   window.film = (href, titre) => {
     const n = NOMS.indexOf(titre) + 1 || 1;
     const avant = Array.from({ length: 9 }, (_, i) => NOMS[(n + i * 3) % NOMS.length]);
@@ -105,7 +114,8 @@
     p.className = 'projo';
     p.innerHTML = `<div class="projo-rail">${avant.map((t, i) => image(t, (n + i * 3) % NOMS.length + 1)).join('')}${image(titre, n)}</div>`;
     document.body.appendChild(p);
-    const rail = p.firstChild, h = innerHeight;
+    ajuste(p);
+    const rail = p.firstChild, h = p.querySelector('.projo-img').offsetHeight;
     rail.animate([
       { transform: 'translateY(0)', filter: 'blur(0)' },
       { transform: `translateY(${-h * 2.5}px)`, filter: 'blur(4px)', offset: .3 },
@@ -124,6 +134,7 @@
       p.className = 'projo arrive';
       p.innerHTML = `<div class="projo-rail">${image(f[0], f[1])}</div>`;
       document.body.appendChild(p);
+      ajuste(p);
       setTimeout(() => {
         p.animate([{ opacity: 1 }, { opacity: 1, offset: .55 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
         p.firstChild.animate([{ transform: 'translateY(0)', filter: 'blur(0)' }, { transform: 'translateY(-105%)', filter: 'blur(5px)' }], { duration: 520, easing: 'cubic-bezier(.6,0,.9,.4)', fill: 'forwards' });

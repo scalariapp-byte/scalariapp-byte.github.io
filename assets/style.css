@@ -523,7 +523,7 @@ html,body{overflow-x:clip}
 .projo-cadre{height:100%;background:#d9d7d1;border-radius:3px;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:0 7vw;color:#121211;filter:contrast(1.1);position:relative;overflow:hidden}
 .projo-cadre:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#0000 0 60%,#0003),repeating-radial-gradient(circle at 70% 20%,#0000 0 3px,#00000008 3px 4px)}
 .projo-num{font-weight:800;font-size:13px;letter-spacing:.24em;color:#b81c20}
-.projo-cadre b{font-size:clamp(54px,15vw,140px);font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.88;overflow-wrap:anywhere}
+.projo-cadre b{font-size:clamp(54px,15vw,140px);font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.88;overflow-wrap:normal;word-break:keep-all;hyphens:none}
 /* ===== Accueil réorganisé : quoi → où aller → à la une → contact ===== */
 .bobine-s{padding:clamp(40px,6vw,80px) 0 20px}
 .bobine-s h2,.une-s h2{margin:0}
