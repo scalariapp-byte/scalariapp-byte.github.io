@@ -116,9 +116,43 @@ ecrire('tutos.html', tete(coque('tutos', `<section style="padding-top:60px"><div
   <div class="tutos-g">${TUTOS.map((u, i) => `<a class="tuto-c" href="${u.slug}.html"><span>${String(i + 1).padStart(2, '0')}A</span><h3>${esc(u.titre)}</h3><p>${esc(u.desc)}</p></a>`).join('')}</div>
 </div></section>`), { titre: 'Tutos MyBlackWhite · régler un problème avec une appli gratuite', desc: 'Les tutos pas à pas de MyBlackWhite : Stream Deck avec un vieux téléphone, groupe familial privé, galerie photo avec éditeur.', url: 'tutos.html' }));
 
+// 3c. Page Stats : chiffres réels, lus au chargement (GoatCounter et GitHub)
+ecrire('stats.html', tete(coque('stats', `<section style="padding-top:60px"><div class="l">
+  <h1 class="titre">Les stats</h1>
+  <p class="sous">Les vrais chiffres, mis à jour en direct : visites du site, téléchargements et étoiles des applis sur GitHub.</p>
+  <div class="st-gros" id="st-gros"><div><b id="st-visites">…</b><span>visites du site</span></div><div><b id="st-dl">…</b><span>téléchargements</span></div><div><b id="st-etoiles">…</b><span>étoiles GitHub</span></div><div><b>${APPS.length}</b><span>applis</span></div></div>
+  <h2>Appli par appli</h2>
+  <div class="st-table"><table><thead><tr><th>Appli</th><th>Téléchargements</th><th>Étoiles</th><th>Visites de la page</th><th>Mise à jour</th></tr></thead><tbody id="st-lignes"></tbody></table></div>
+  <p class="st-note">Sources : GoatCounter pour les visites (sans cookie), GitHub pour les téléchargements des versions et les étoiles. Les visites ne comptent pas les personnes qui bloquent les statistiques.</p>
+</div></section>`, `<script>
+const GC = 'https://myblackwhite.goatcounter.com/counter/';
+const nf = n => Number(n).toLocaleString('fr-FR');
+const lire = async (u, cle) => { const s = sessionStorage.getItem(cle); if (s) return JSON.parse(s); const r = await fetch(u); if (!r.ok) throw new Error(r.status); const j = await r.json(); sessionStorage.setItem(cle, JSON.stringify(j)); return j; };
+const visites = async chemin => { try { const j = await lire(GC + encodeURIComponent(chemin) + '.json', 'gc:' + chemin); return +String(j.count).replace(/\\D/g, ''); } catch { return null; } };
+visites('TOTAL').then(n => document.getElementById('st-visites').textContent = n == null ? '—' : nf(n));
+(async () => {
+  const L = await Promise.all(APPS.map(async a => {
+    const l = { a, dl: null, et: null, maj: null, vu: await visites('/' + lienApp(a)) };
+    if (a.repo) try {
+      const r = await lire('https://api.github.com/repos/' + GH + '/' + a.repo, 'gh:' + a.repo + ':/');
+      l.et = r.stargazers_count; l.maj = r.pushed_at;
+      const v = await lire('https://api.github.com/repos/' + GH + '/' + a.repo + '/releases?per_page=100', 'gh:' + a.repo + ':/releases?per_page=100');
+      l.dl = v.reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
+    } catch {}
+    return l;
+  }));
+  L.sort((x, y) => (y.dl || 0) - (x.dl || 0) || (y.vu || 0) - (x.vu || 0));
+  const som = k => L.reduce((s, l) => s + (l[k] || 0), 0);
+  document.getElementById('st-dl').textContent = nf(som('dl'));
+  document.getElementById('st-etoiles').textContent = nf(som('et'));
+  const max = Math.max(1, ...L.map(l => l.dl || 0));
+  document.getElementById('st-lignes').innerHTML = L.map(l => '<tr><td><a href="' + lienApp(l.a) + '">' + esc(l.a.nom) + '</a><small>' + TYPES[l.a.type] + '</small></td><td><span class="st-barre"><i style="width:' + Math.round((l.dl || 0) / max * 100) + '%"></i></span>' + (l.dl == null ? '—' : nf(l.dl)) + '</td><td>' + (l.et == null ? '—' : nf(l.et)) + '</td><td>' + (l.vu == null ? '—' : nf(l.vu)) + '</td><td>' + (l.maj ? new Date(l.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—') + '</td></tr>').join('');
+})();
+</script>`), { titre: 'Stats MyBlackWhite · visites, téléchargements et étoiles en direct', desc: 'Les chiffres réels de MyBlackWhite : visites du site, téléchargements et étoiles GitHub de chaque appli, mis à jour en direct.', url: 'stats.html' }));
+
 // 4. sitemap.xml et robots.txt
 const jour = new Date().toISOString().slice(0, 10);
-const urls = ['', 'applis.html', 'kalvessor.html', 'videos.html', 'tutos.html', 'demo/', ...apps.map(fichierApp), ...TUTOS.map(u => u.slug + '.html')];
+const urls = ['', 'applis.html', 'kalvessor.html', 'videos.html', 'tutos.html', 'stats.html', 'demo/', ...apps.map(fichierApp), ...TUTOS.map(u => u.slug + '.html')];
 ecrire('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 ecrire('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 console.log(`${apps.length} fiches, ${urls.length} URL dans le sitemap.`);

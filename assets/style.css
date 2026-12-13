@@ -467,3 +467,21 @@ html,body{overflow-x:clip}
   .menu-ouvert .liens a.ici{color:var(--rouge);background:none!important}
   html:has(.menu-ouvert){overflow:hidden}
 }
+/* Stats */
+.st-gros{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0 10px}
+.st-gros div{position:relative;background:var(--c);padding:44px 22px 22px;border-radius:3px}
+.st-gros div:before{content:"";position:absolute;left:0;right:0;top:6px;height:18px;background:var(--perfo) 0 0/26px 18px repeat-x}
+.st-gros b{display:block;font-stretch:62%;font-weight:900;font-size:clamp(52px,6vw,84px);line-height:.9;font-variant-numeric:tabular-nums}
+.st-gros span{font-stretch:75%;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--d)}
+.st-gros div:first-child b{color:var(--rouge)}
+.st-table{overflow-x:auto;margin-top:20px}
+.st-table table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:620px}
+.st-table th{text-align:left;font-stretch:75%;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px;color:var(--d);padding:10px 12px;border-bottom:1.5px solid var(--t)}
+.st-table td{padding:14px 12px;border-bottom:1px solid var(--b);white-space:nowrap}
+.st-table td:first-child a{font-stretch:62%;font-weight:900;text-transform:uppercase;font-size:22px}
+.st-table td small{display:block;color:var(--d);font-size:12px}
+.st-barre{display:inline-block;vertical-align:middle;width:80px;height:6px;background:var(--b);margin-right:10px;border-radius:1px}
+.st-barre i{display:block;height:100%;background:var(--rouge)}
+.st-note{color:var(--d);font-size:14px;margin-top:22px;max-width:70ch}
+@media(max-width:800px){.st-gros{grid-template-columns:1fr 1fr}}
+.st-gros+h2{margin-top:70px}

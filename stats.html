@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stats MyBlackWhite · visites, téléchargements et étoiles en direct</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#0b0b0a">
+<link rel="stylesheet" href="assets/style.css"><!--seo-->
+<meta name="description" content="Les chiffres réels de MyBlackWhite : visites du site, téléchargements et étoiles GitHub de chaque appli, mis à jour en direct."><link rel="canonical" href="https://scalariapp-byte.github.io/stats.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="Stats MyBlackWhite · visites, téléchargements et étoiles en direct"><meta property="og:description" content="Les chiffres réels de MyBlackWhite : visites du site, téléchargements et étoiles GitHub de chaque appli, mis à jour en direct."><meta property="og:url" content="https://scalariapp-byte.github.io/stats.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://myblackwhite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<!--/seo-->
+</head>
+<body data-page="stats">
+<section style="padding-top:60px"><div class="l">
+  <h1 class="titre">Les stats</h1>
+  <p class="sous">Les vrais chiffres, mis à jour en direct : visites du site, téléchargements et étoiles des applis sur GitHub.</p>
+  <div class="st-gros" id="st-gros"><div><b id="st-visites">…</b><span>visites du site</span></div><div><b id="st-dl">…</b><span>téléchargements</span></div><div><b id="st-etoiles">…</b><span>étoiles GitHub</span></div><div><b>13</b><span>applis</span></div></div>
+  <h2>Appli par appli</h2>
+  <div class="st-table"><table><thead><tr><th>Appli</th><th>Téléchargements</th><th>Étoiles</th><th>Visites de la page</th><th>Mise à jour</th></tr></thead><tbody id="st-lignes"></tbody></table></div>
+  <p class="st-note">Sources : GoatCounter pour les visites (sans cookie), GitHub pour les téléchargements des versions et les étoiles. Les visites ne comptent pas les personnes qui bloquent les statistiques.</p>
+</div></section>
+<script src="assets/apps.js"></script><script src="assets/site.js"></script><script>
+const GC = 'https://myblackwhite.goatcounter.com/counter/';
+const nf = n => Number(n).toLocaleString('fr-FR');
+const lire = async (u, cle) => { const s = sessionStorage.getItem(cle); if (s) return JSON.parse(s); const r = await fetch(u); if (!r.ok) throw new Error(r.status); const j = await r.json(); sessionStorage.setItem(cle, JSON.stringify(j)); return j; };
+const visites = async chemin => { try { const j = await lire(GC + encodeURIComponent(chemin) + '.json', 'gc:' + chemin); return +String(j.count).replace(/\D/g, ''); } catch { return null; } };
+visites('TOTAL').then(n => document.getElementById('st-visites').textContent = n == null ? '—' : nf(n));
+(async () => {
+  const L = await Promise.all(APPS.map(async a => {
+    const l = { a, dl: null, et: null, maj: null, vu: await visites('/' + lienApp(a)) };
+    if (a.repo) try {
+      const r = await lire('https://api.github.com/repos/' + GH + '/' + a.repo, 'gh:' + a.repo + ':/');
+      l.et = r.stargazers_count; l.maj = r.pushed_at;
+      const v = await lire('https://api.github.com/repos/' + GH + '/' + a.repo + '/releases?per_page=100', 'gh:' + a.repo + ':/releases?per_page=100');
+      l.dl = v.reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
+    } catch {}
+    return l;
+  }));
+  L.sort((x, y) => (y.dl || 0) - (x.dl || 0) || (y.vu || 0) - (x.vu || 0));
+  const som = k => L.reduce((s, l) => s + (l[k] || 0), 0);
+  document.getElementById('st-dl').textContent = nf(som('dl'));
+  document.getElementById('st-etoiles').textContent = nf(som('et'));
+  const max = Math.max(1, ...L.map(l => l.dl || 0));
+  document.getElementById('st-lignes').innerHTML = L.map(l => '<tr><td><a href="' + lienApp(l.a) + '">' + esc(l.a.nom) + '</a><small>' + TYPES[l.a.type] + '</small></td><td><span class="st-barre"><i style="width:' + Math.round((l.dl || 0) / max * 100) + '%"></i></span>' + (l.dl == null ? '—' : nf(l.dl)) + '</td><td>' + (l.et == null ? '—' : nf(l.et)) + '</td><td>' + (l.vu == null ? '—' : nf(l.vu)) + '</td><td>' + (l.maj ? new Date(l.maj).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—') + '</td></tr>').join('');
+})();
+</script>
+</body></html>
