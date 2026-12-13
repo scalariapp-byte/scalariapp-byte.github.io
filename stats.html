@@ -18,7 +18,7 @@
   <div class="st-table"><table><thead><tr><th>Appli</th><th>Téléchargements</th><th>Étoiles</th><th>Visites de la page</th><th>Mise à jour</th></tr></thead><tbody id="st-lignes"></tbody></table></div>
   <p class="st-note">Sources : GoatCounter pour les visites (sans cookie), GitHub pour les téléchargements des versions et les étoiles. Les visites ne comptent pas les personnes qui bloquent les statistiques.</p>
 </div></section>
-<script src="assets/apps.js?v=d90499c9"></script><script src="assets/site.js?v=d62a63d4"></script><script>
+<script src="assets/apps.js?v=d90499c9"></script><script src="assets/site.js?v=21cc2109"></script><script>
 const GC = 'https://myblackwhite.goatcounter.com/counter/';
 const nf = n => Number(n).toLocaleString('fr-FR');
 const lire = async (u, cle) => { const s = sessionStorage.getItem(cle); if (s) return JSON.parse(s); const r = await fetch(u); if (!r.ok) throw new Error(r.status); const j = await r.json(); sessionStorage.setItem(cle, JSON.stringify(j)); return j; };

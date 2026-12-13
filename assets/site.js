@@ -103,7 +103,8 @@
     const box = b.parentElement, max = box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft) * 2;
     let t = parseFloat(getComputedStyle(b).fontSize);
     b.style.whiteSpace = 'nowrap';
-    const mot = () => Math.max(...b.textContent.split(/\s+/).map(m => { b.dataset.t ??= b.textContent; b.textContent = m; const w = b.scrollWidth; b.textContent = b.dataset.t; return w; }));
+    const plein = b.textContent;
+    const mot = () => { let w = 0; plein.split(/\s+/).forEach(m => { b.textContent = m; w = Math.max(w, b.scrollWidth); }); b.textContent = plein; return w; };
     while (t > 24 && mot() > max) { t -= 4; b.style.fontSize = t + 'px'; }
     b.style.whiteSpace = '';
   });
