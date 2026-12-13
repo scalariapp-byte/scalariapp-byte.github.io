@@ -46,23 +46,6 @@ window.APPS = [
     it('↓', '#0ea5e9', 'Téléchargements', '128 éléments · 3,4 Go') + it('▦', '#f59e0b', 'Images', '2 361 éléments · 18 Go') + it('≡', '#22c55e', 'Documents', '84 éléments · 640 Mo') + it('♪', '#a855f7', 'Musique', '412 éléments · 2,1 Go') + it('▶', '#ef4444', 'Vidéos', '96 éléments · 22 Go') + `</div><div class="m-fab">+</div>` + nav(['Accueil', 'Récents', 'Favoris', 'Nettoyer'])
 },
 {
-  id: 'launcher', repo: 'Launcher', nom: 'Launcher', type: 'android', lang: 'Java', a: '#8b5cf6', a2: '#06b6d4', telecharger: true,
-  court: "Un lanceur Android léger avec les gestes recréés.",
-  desc: "Launcher remplace l'écran d'accueil et recrée les gestes accueil, récents et retour, avec des zones de gestes au-dessus de la barre de navigation.",
-  points: ["Lanceur par défaut, léger et sans pub", "Gestes recréés : accueil, récents, retour", "Zones de gestes au-dessus de la barre de navigation", "Icônes et grille réglables"],
-  forme: 'tel', ecran: `<div style="flex:1;display:flex;flex-direction:column;background:radial-gradient(circle at 30% 20%,#8b5cf6,transparent 55%),radial-gradient(circle at 80% 70%,#06b6d4,transparent 50%),#111827;padding:60px 18px 0"><b style="font-size:54px;font-weight:300;letter-spacing:-.02em;line-height:1">12:45</b><small style="opacity:.8;font-size:13px">dimanche 13 décembre · 8°</small>
-  <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:18px 14px;padding-bottom:20px">` + ['#ef4444', '#f59e0b', '#22c55e', '#0ea5e9', '#a855f7', '#ec4899', '#14b8a6', '#64748b'].map((c, i) => `<div style="text-align:center"><i style="display:block;aspect-ratio:1;border-radius:16px;background:${c};box-shadow:0 6px 16px #0005"></i><small style="font-size:9.5px">${['Photos', 'Notes', 'Plans', 'Météo', 'Musique', 'Agenda', 'Messages', 'Réglages'][i]}</small></div>`).join('') + `</div>
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:12px;margin:0 -6px;border-radius:24px;background:#ffffff22;backdrop-filter:blur(6px)">` + ['#22c55e', '#3b82f6', '#f97316', '#e11d48'].map(c => `<i style="aspect-ratio:1;border-radius:16px;background:${c}"></i>`).join('') + `</div>
-  <div style="height:5px;width:110px;border-radius:5px;background:#fff;margin:14px auto 9px"></div></div>`
-},
-{
-  id: 'folder-fences', repo: 'Reddit-service', nom: 'Folder Fences', type: 'android', lang: 'Kotlin', a: '#14b8a6', a2: '#84cc16', telecharger: true,
-  court: "Des dossiers d'applis en widget, avec des coins arrondis.",
-  desc: "Folder Fences ajoute sur l'écran d'accueil des widgets qui regroupent tes applis par dossier, dans le style d'Android 12.",
-  points: ["Widget de dossiers d'applis", "Coins arrondis, style Android 12", "Choix des applis pour chaque dossier", "Ouverture en un geste"],
-  forme: 'tel', ecran: `<div style="flex:1;display:flex;flex-direction:column;gap:14px;background:linear-gradient(170deg,#134e4a,#1e293b 60%,#365314);padding:64px 16px 20px">` + [['Jeux', ['#ef4444', '#f59e0b', '#8b5cf6', '#22c55e', '#0ea5e9', '#ec4899']], ['Travail', ['#3b82f6', '#64748b', '#14b8a6', '#f97316']], ['Réseaux', ['#6366f1', '#e11d48', '#0ea5e9']]].map(d => `<div style="border-radius:26px;background:#ffffff1c;backdrop-filter:blur(8px);padding:14px;border:1px solid #ffffff22"><b style="font-size:13px">${d[0]}</b><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:10px">` + d[1].map(c => `<i style="aspect-ratio:1;border-radius:50%;background:${c}"></i>`).join('') + `</div></div>`).join('') + `<div style="margin-top:auto;height:5px;width:110px;border-radius:5px;background:#fff;align-self:center"></div></div>`
-},
-{
   id: 'fanfichub', repo: 'Navigateur', nom: 'FanficHub', type: 'android', lang: 'Kotlin', a: '#e11d48', a2: '#a855f7', telecharger: true,
   court: "Un lecteur de fanfictions sombre et soigné : AO3, Wattpad et d'autres.",
   desc: "FanficHub rassemble tes fanfictions : favoris, liste à lire, abonnements et nouveaux chapitres, avec un lecteur confortable même hors ligne.",

@@ -41,7 +41,7 @@ const OS = { android: 'Android', windows: 'Windows', web: 'Web' };
 const CAT = { android: 'MobileApplication', windows: 'DesktopApplication', web: 'WebApplication' };
 
 const PAGES = {
-  'index.html': { url: '', titre: "MyBlackWhite · Applis Android, logiciels PC et applis web gratuits", desc: `MyBlackWhite : ${APPS.length} applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, YouFree et plus.`,
+  'index.html': { url: '', titre: "MyBlackWhite · Applis Android, logiciels PC et applis web gratuits", desc: `MyBlackWhite : ${APPS.length} applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, Stream Deck et plus.`,
     jsonld: { '@context': 'https://schema.org', '@graph': [ORGA, { '@type': 'WebSite', name: 'MyBlackWhite', url: SITE, inLanguage: 'fr', publisher: { '@id': SITE + '#orga' } }] } },
   'applis.html': { titre: 'Toutes les applis MyBlackWhite · Android, PC et web', desc: `Le catalogue complet des ${APPS.length} applis MyBlackWhite : Android, logiciels Windows et applis web, gratuits et open source.`,
     jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Applis MyBlackWhite', itemListElement: APPS.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + fichierApp(a), name: a.nom })) } },
