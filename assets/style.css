@@ -524,3 +524,23 @@ html,body{overflow-x:clip}
 .projo-cadre:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 30% 40%,#0000 0 60%,#0003),repeating-radial-gradient(circle at 70% 20%,#0000 0 3px,#00000008 3px 4px)}
 .projo-num{font-weight:800;font-size:13px;letter-spacing:.24em;color:#b81c20}
 .projo-cadre b{font-size:clamp(54px,15vw,140px);font-weight:900;font-stretch:62%;text-transform:uppercase;line-height:.88;overflow-wrap:anywhere}
+/* ===== Accueil réorganisé : quoi → où aller → à la une → contact ===== */
+.bobine-s{padding:clamp(40px,6vw,80px) 0 20px}
+.bobine-s h2,.une-s h2{margin:0}
+.bobine-s .sous{margin:8px 0 0}
+.une-s{padding:clamp(40px,6vw,70px) 0 10px}
+.une-tete{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:18px}
+.tout-voir{color:var(--rouge);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:14px;text-decoration:none;white-space:nowrap}
+.tout-voir:hover{text-decoration:underline}
+@media(min-width:900px){.bobine{max-width:none;display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.bobine a+a{margin-top:8px}}
+@media(max-width:700px){
+  .planche{padding-top:40px}
+  .planche .tampon{display:none}
+  .planche .grille-tete{gap:18px}
+  .planche p.lede{margin-bottom:18px}
+  .planche .btns{padding-bottom:34px}
+  .bobine a{padding:15px 14px;margin:6px 0}
+  .bobine a+a{margin-top:8px}
+  .bobine b{font-size:30px}
+  .bobine small{margin-top:3px;font-size:13px}
+}
