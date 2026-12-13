@@ -5,10 +5,10 @@
 <link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
 
 <link rel="stylesheet" href="assets/style.css"><!--seo-->
-<meta name="description" content="MyBlackWhite : 14 applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, YouFree et plus."><link rel="canonical" href="https://scalariapp-byte.github.io/">
+<meta name="description" content="MyBlackWhite : 13 applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, YouFree et plus."><link rel="canonical" href="https://scalariapp-byte.github.io/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="MyBlackWhite · Applis Android, logiciels PC et applis web gratuits"><meta property="og:description" content="MyBlackWhite : 14 applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, YouFree et plus."><meta property="og:url" content="https://scalariapp-byte.github.io/"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/logo.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="MyBlackWhite · Applis Android, logiciels PC et applis web gratuits"><meta property="og:description" content="MyBlackWhite : 13 applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, YouFree et plus."><meta property="og:url" content="https://scalariapp-byte.github.io/"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://scalariapp-byte.github.io/#orga","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","logo":"https://scalariapp-byte.github.io/assets/logo.png","sameAs":["https://www.youtube.com/@myblackwhite.officiel","https://www.tiktok.com/@myblackwhite.officiel","https://discord.gg/JAg7dEp3c","https://github.com/scalariapp-byte"]},{"@type":"WebSite","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","inLanguage":"fr","publisher":{"@id":"https://scalariapp-byte.github.io/#orga"}}]}</script>
 <!--/seo-->
 </head>
@@ -41,7 +41,7 @@
 const A = APPS, nb = t => A.filter(a => a.type === t).length;
 document.getElementById('abonne').href = RESEAUX.youtube;
 document.getElementById('tampon').innerHTML = `<span><b>Planche n°1</b></span><span>MyBlackWhite</span><span><b>${A.length}</b> clichés</span><span>Android · PC · Web</span><span>Code ouvert</span>`;
-const UNE = ['assistant-ia', 'youfree', 'stream-deck', 'galerie', 'kalvessor', 'fanfichub', 'fichiers', 'launcher'].map(id => A.find(a => a.id === id)).filter(Boolean);
+const UNE = ['assistant-ia', 'stream-deck', 'galerie', 'kalvessor', 'fanfichub', 'fichiers', 'launcher'].map(id => A.find(a => a.id === id)).filter(Boolean);
 const cliches = UNE.map((a, i) => `<a class="cliche${i === 0 ? ' entoure' : ''}" href="${lienApp(a)}"><span class="num"><span>${String(i + 1).padStart(2, '0')}A</span><span>${TYPES[a.type]}</span></span><div class="scene">${maquette(a)}</div><b>${esc(a.nom)}</b>${i === 0 ? '<span class="note" aria-hidden="true">à essayer !</span>' : ''}</a>`).join('');
 document.getElementById('bande').innerHTML = cliches + cliches.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
 document.getElementById('portes').innerHTML = [['android', 'Applis Android', 'Pour ton téléphone'], ['windows', 'Logiciels PC', 'Pour Windows'], ['web', 'Applis web', 'Rien à installer']].map(p => `<a class="porte" href="applis.html?t=${p[0]}"><b>${nb(p[0])}</b><span><strong>${p[1]}</strong><small>${p[2]}</small></span></a>`).join('');

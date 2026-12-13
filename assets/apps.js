@@ -15,23 +15,14 @@ window.APPS = [
   ecran: '<img src="demo/apercu.webp" alt="Aperçu d\'Assistant IA">'
 },
 {
-  id: 'kalvessor', nom: 'Kalvessor', type: 'android', lang: 'Kotlin', a: '#f97316', a2: '#fb923c', page: 'kalvessor.html',
+  id: 'kalvessor', tuto: 'tuto-groupe-famille-prive.html', nom: 'Kalvessor', type: 'android', lang: 'Kotlin', a: '#f97316', a2: '#fb923c', page: 'kalvessor.html',
   court: "Ta famille ou ton équipe dans une seule appli privée : discussions, carte, agenda et notes.",
   desc: "Kalvessor (Cercle) est une appli privée pour un petit groupe : on discute, on voit où sont les autres, on partage un agenda et des notes. Tout reste sur ton propre serveur.",
   points: ["Discussions, sondages, photos et documents", "Carte des membres du cercle", "Agenda et listes de courses partagés", "Sur ton propre serveur ou un Firebase gratuit"],
   forme: 'tel', ecran: '<img class="cap" src="assets/kalvessor/discussion.webp" alt="Discussion dans Kalvessor">'
 },
 {
-  id: 'youfree', repo: 'Youfree', nom: 'Youfree', type: 'android', lang: 'TypeScript', a: '#ef4444', a2: '#f97316', telecharger: true,
-  court: "Regarde YouTube sans pub, sans compte et sans serveur intermédiaire.",
-  desc: "Youfree lit les vidéos directement depuis le téléphone : pas de publicité, pas de compte, rien qui passe par un serveur au milieu.",
-  points: ["Lecteur sans pub avec choix de la qualité", "Shorts en défilement vertical", "Abonnements, historique avec reprise, « Plus tard »", "Recherche avec filtres (date, durée, popularité)"],
-  forme: 'tel', ecran: st + `<div class="m-top" style="color:#ef4444">▶ <span style="color:#fff">Youfree</span></div>
-  <div style="padding:0 14px 8px"><span class="m-chip on">Tout</span><span class="m-chip">Tutos</span><span class="m-chip">Applis</span><span class="m-chip">Linux</span></div>
-  <div class="m-pad">` + [['zd6U71DSMTU', 'Kalvessor : toute ta famille dans une seule appli', '3:12'], ['8cSxv81m7jw', 'Installer Kalvessor sur un PC Windows 10 ou 11', '6:45'], ['Dc0_pf0Eqrw', 'Installer Kalvessor sur un Raspberry Pi', '8:03']].map(v => `<div><div style="aspect-ratio:16/9;border-radius:12px;background:#222 url(https://i.ytimg.com/vi/${v[0]}/mqdefault.jpg) center/cover;position:relative"></div><b style="display:block;margin-top:7px;font-size:13px">${v[1]}</b><small style="color:#a1a1aa;font-size:11px">MyBlackWhite · aucune pub</small></div>`).join('') + `</div>` + nav(['Accueil', 'Shorts', 'Abonnements', 'Plus tard'])
-},
-{
-  id: 'stream-deck', repo: 'stream_deck', nom: 'Stream Deck', type: 'android', lang: 'Kotlin', a: '#22c55e', a2: '#06b6d4', telecharger: true,
+  id: 'stream-deck', tuto: 'tuto-vieux-telephone-stream-deck.html', repo: 'stream_deck', nom: 'Stream Deck', type: 'android', lang: 'Kotlin', a: '#22c55e', a2: '#06b6d4', telecharger: true,
   court: "Transforme un vieux téléphone en Stream Deck pour ton PC Windows.",
   desc: "Branche un vieux téléphone Android en USB : il devient un panneau de boutons pour lancer tes jeux et applis, envoyer des raccourcis et suivre les performances du PC.",
   points: ["Boutons pour lancer jeux, applis et raccourcis clavier", "Pages de boutons rangées par catégorie", "Processeur, carte graphique et mémoire en direct", "Relié en USB, sans Wi-Fi"],
@@ -40,7 +31,7 @@ window.APPS = [
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px;flex:1">` + [['Steam', '#1b2838'], ['Minecraft', '#3f7a2e'], ['Fortnite', '#5b3fd6'], ['Discord', '#5865f2'], ['Spotify', '#1db954'], ['OBS', '#302e31'], ['Chrome', '#1a73e8'], ['VS Code', '#0e72c4'], ['Micro off', '#dc2626'], ['Capture', '#0891b2'], ['Ctrl+C', '#475569'], ['Veille', '#334155']].map(b => `<div style="aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,${b[1]},#0008);display:flex;align-items:flex-end;justify-content:center;padding:7px;font-size:10.5px;font-weight:700;box-shadow:inset 0 1px #ffffff30">${b[0]}</div>`).join('') + `</div>` + nav(['Jeux', 'Applis', 'Raccourcis', 'PC'], 0)
 },
 {
-  id: 'galerie', repo: 'Galerie', nom: 'Galerie', type: 'android', lang: 'Kotlin', a: '#0ea5e9', a2: '#6366f1', telecharger: true,
+  id: 'galerie', tuto: 'tuto-galerie-photo-android-editeur.html', repo: 'Galerie', nom: 'Galerie', type: 'android', lang: 'Kotlin', a: '#0ea5e9', a2: '#6366f1', telecharger: true,
   court: "Une galerie photo rapide et complète, avec un vrai éditeur.",
   desc: "Galerie range tes photos par jour, retrouve-les par album, date ou type, et les retouche avec des filtres et des courbes.",
   points: ["Chronologie par jour, de 2 à 8 colonnes", "Albums automatiques : favoris, captures, doublons…", "Éditeur avec filtres et courbes", "Carte des photos et capture d'image depuis une vidéo"],

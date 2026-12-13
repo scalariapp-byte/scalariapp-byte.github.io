@@ -2,15 +2,15 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Launcher · Appli Android gratuite · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
 <link rel="stylesheet" href="assets/style.css"><!--seo-->
-<meta name="description" content="Launcher : Un lanceur Android léger avec les gestes recréés. Appli Android gratuite et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-launcher.html">
+<meta name="description" content="Launcher : Un lanceur Android léger avec les gestes recréés. Appli Android gratuite et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-launcher.html">
 <meta property="og:type" content="article"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Launcher · Appli Android gratuite · MyBlackWhite"><meta property="og:description" content="Launcher : Un lanceur Android léger avec les gestes recréés. Appli Android gratuite et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-launcher.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/logo.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Launcher · Appli Android gratuite · MyBlackWhite"><meta property="og:description" content="Launcher : Un lanceur Android léger avec les gestes recréés. Appli Android gratuite et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-launcher.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/launcher.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MobileApplication","name":"Launcher","description":"Launcher remplace l'écran d'accueil et recrée les gestes accueil, récents et retour, avec des zones de gestes au-dessus de la barre de navigation.","operatingSystem":"Android","applicationCategory":"UtilitiesApplication","programmingLanguage":"Java","url":"https://scalariapp-byte.github.io/appli-launcher.html","codeRepository":"https://github.com/scalariapp-byte/Launcher","offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"publisher":{"@type":"Organization","@id":"https://scalariapp-byte.github.io/#orga","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","logo":"https://scalariapp-byte.github.io/assets/logo.png","sameAs":["https://www.youtube.com/@myblackwhite.officiel","https://www.tiktok.com/@myblackwhite.officiel","https://discord.gg/JAg7dEp3c","https://github.com/scalariapp-byte"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Applis","item":"https://scalariapp-byte.github.io/applis.html"},{"@type":"ListItem","position":2,"name":"Launcher","item":"https://scalariapp-byte.github.io/appli-launcher.html"}]}]}</script>
 <!--/seo-->
 </head>
 <body data-page="applis">
-<div class="fiche-hero"><div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / Appli Android</div><h1>Launcher</h1><p class="desc">Launcher remplace l'écran d'accueil et recrée les gestes accueil, récents et retour, avec des zones de gestes au-dessus de la barre de navigation.</p><ul><li>Lanceur par défaut, léger et sans pub</li><li>Gestes recréés : accueil, récents, retour</li><li>Zones de gestes au-dessus de la barre de navigation</li><li>Icônes et grille réglables</li></ul></div></div></div>
+<div class="fiche-hero"><div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / Appli Android</div><h1>Launcher</h1><p class="desc">Launcher remplace l'écran d'accueil et recrée les gestes accueil, récents et retour, avec des zones de gestes au-dessus de la barre de navigation.</p><ul><li>Lanceur par défaut, léger et sans pub</li><li>Gestes recréés : accueil, récents, retour</li><li>Zones de gestes au-dessus de la barre de navigation</li><li>Icônes et grille réglables</li></ul></div></div></div>
 <section style="padding-top:30px" id="code"><div class="l">
   <span class="sur apparait">Le code</span>
   <h2 class="apparait">Tout est ouvert</h2>
@@ -35,6 +35,7 @@ document.getElementById('haut').innerHTML = `<div>
     ${A.demo ? `<a class="btn coul" href="${A.demo}">Essayer l'aperçu</a>` : ''}
     ${A.telecharger ? `<a class="btn ${A.demo ? '' : 'coul'}" href="#code" data-onglet="versions">Télécharger</a>` : ''}
     ${A.site ? `<a class="btn ${A.demo || A.telecharger ? '' : 'coul'}" href="${A.site}">Ouvrir l'appli web</a>` : ''}
+    ${A.tuto ? `<a class="btn" href="${A.tuto}">Lire le tuto</a>` : ''}
     <a class="btn" href="#code" data-onglet="fichiers">${ICO.gh.replace('<svg', '<svg class="ico" style="fill:currentColor;stroke:none"')} Voir le code</a>
   </div></div>
   <div class="vitrine apparait" data-d="100">${maquette(A)}</div>`;
@@ -75,6 +76,7 @@ document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('clic
 
 api('').then(r => {
   document.getElementById('stats').innerHTML = [r.language, '★ ' + r.stargazers_count, r.license ? r.license.spdx_id : '', 'Mis à jour le ' + date(r.pushed_at)].filter(Boolean).map(esc).map(s => `<span>${s}</span>`).join('');
+  api('/releases?per_page=100').then(l => { const n = l.reduce((s, v) => s + (v.assets || []).reduce((x, f) => x + f.download_count, 0), 0); if (n) document.getElementById('stats').insertAdjacentHTML('afterbegin', `<span><b>${n.toLocaleString('fr-FR')}</b> téléchargements</span>`); }).catch(() => {});
 }).catch(() => { });
 api('/releases?per_page=20').then(l => { const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
 

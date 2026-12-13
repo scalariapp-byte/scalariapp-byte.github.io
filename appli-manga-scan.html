@@ -2,15 +2,15 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Manga Scan · Appli web gratuite · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
 <link rel="stylesheet" href="assets/style.css"><!--seo-->
-<meta name="description" content="Manga Scan : Un lecteur de manga qui récupère le catalogue depuis l'API publique de MangaDex. Appli web gratuite et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-manga-scan.html">
+<meta name="description" content="Manga Scan : Un lecteur de manga qui récupère le catalogue depuis l'API publique de MangaDex. Appli web gratuite et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-manga-scan.html">
 <meta property="og:type" content="article"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Manga Scan · Appli web gratuite · MyBlackWhite"><meta property="og:description" content="Manga Scan : Un lecteur de manga qui récupère le catalogue depuis l'API publique de MangaDex. Appli web gratuite et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-manga-scan.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/logo.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Manga Scan · Appli web gratuite · MyBlackWhite"><meta property="og:description" content="Manga Scan : Un lecteur de manga qui récupère le catalogue depuis l'API publique de MangaDex. Appli web gratuite et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-manga-scan.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/manga-scan.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Manga Scan","description":"Manga Scan affiche les mangas populaires, les dernières mises à jour et les mieux notés, avec un lecteur de chapitres et des favoris.","operatingSystem":"Web","applicationCategory":"UtilitiesApplication","programmingLanguage":"JavaScript","url":"https://scalariapp-byte.github.io/appli-manga-scan.html","codeRepository":"https://github.com/scalariapp-byte/Manga-scan","offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"publisher":{"@type":"Organization","@id":"https://scalariapp-byte.github.io/#orga","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","logo":"https://scalariapp-byte.github.io/assets/logo.png","sameAs":["https://www.youtube.com/@myblackwhite.officiel","https://www.tiktok.com/@myblackwhite.officiel","https://discord.gg/JAg7dEp3c","https://github.com/scalariapp-byte"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Applis","item":"https://scalariapp-byte.github.io/applis.html"},{"@type":"ListItem","position":2,"name":"Manga Scan","item":"https://scalariapp-byte.github.io/appli-manga-scan.html"}]}]}</script>
 <!--/seo-->
 </head>
 <body data-page="applis">
-<div class="fiche-hero"><div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / Appli web</div><h1>Manga Scan</h1><p class="desc">Manga Scan affiche les mangas populaires, les dernières mises à jour et les mieux notés, avec un lecteur de chapitres et des favoris.</p><ul><li>Catalogue : populaires, nouveautés, mieux notés</li><li>Chapitres en français, anglais, espagnol…</li><li>Fiche manga avec tags et chapitres</li><li>Favoris et reprise de lecture</li></ul></div></div></div>
+<div class="fiche-hero"><div class="l" id="haut"><div><div class="ariane"><a href="applis.html">Applis</a> / Appli web</div><h1>Manga Scan</h1><p class="desc">Manga Scan affiche les mangas populaires, les dernières mises à jour et les mieux notés, avec un lecteur de chapitres et des favoris.</p><ul><li>Catalogue : populaires, nouveautés, mieux notés</li><li>Chapitres en français, anglais, espagnol…</li><li>Fiche manga avec tags et chapitres</li><li>Favoris et reprise de lecture</li></ul></div></div></div>
 <section style="padding-top:30px" id="code"><div class="l">
   <span class="sur apparait">Le code</span>
   <h2 class="apparait">Tout est ouvert</h2>
@@ -35,6 +35,7 @@ document.getElementById('haut').innerHTML = `<div>
     ${A.demo ? `<a class="btn coul" href="${A.demo}">Essayer l'aperçu</a>` : ''}
     ${A.telecharger ? `<a class="btn ${A.demo ? '' : 'coul'}" href="#code" data-onglet="versions">Télécharger</a>` : ''}
     ${A.site ? `<a class="btn ${A.demo || A.telecharger ? '' : 'coul'}" href="${A.site}">Ouvrir l'appli web</a>` : ''}
+    ${A.tuto ? `<a class="btn" href="${A.tuto}">Lire le tuto</a>` : ''}
     <a class="btn" href="#code" data-onglet="fichiers">${ICO.gh.replace('<svg', '<svg class="ico" style="fill:currentColor;stroke:none"')} Voir le code</a>
   </div></div>
   <div class="vitrine apparait" data-d="100">${maquette(A)}</div>`;
@@ -75,6 +76,7 @@ document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('clic
 
 api('').then(r => {
   document.getElementById('stats').innerHTML = [r.language, '★ ' + r.stargazers_count, r.license ? r.license.spdx_id : '', 'Mis à jour le ' + date(r.pushed_at)].filter(Boolean).map(esc).map(s => `<span>${s}</span>`).join('');
+  api('/releases?per_page=100').then(l => { const n = l.reduce((s, v) => s + (v.assets || []).reduce((x, f) => x + f.download_count, 0), 0); if (n) document.getElementById('stats').insertAdjacentHTML('afterbegin', `<span><b>${n.toLocaleString('fr-FR')}</b> téléchargements</span>`); }).catch(() => {});
 }).catch(() => { });
 api('/releases?per_page=20').then(l => { const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
 

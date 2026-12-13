@@ -2,10 +2,10 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Microsoft Store Dev · Logiciel PC gratuit · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
 <link rel="stylesheet" href="assets/style.css"><!--seo-->
-<meta name="description" content="Microsoft Store Dev : Le tableau de bord développeur du Microsoft Store dans sa propre fenêtre. Logiciel PC gratuit et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-microsoft-store-dev.html">
+<meta name="description" content="Microsoft Store Dev : Le tableau de bord développeur du Microsoft Store dans sa propre fenêtre. Logiciel PC gratuit et open source par MyBlackWhite."><link rel="canonical" href="https://scalariapp-byte.github.io/appli-microsoft-store-dev.html">
 <meta property="og:type" content="article"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
-<meta property="og:title" content="Microsoft Store Dev · Logiciel PC gratuit · MyBlackWhite"><meta property="og:description" content="Microsoft Store Dev : Le tableau de bord développeur du Microsoft Store dans sa propre fenêtre. Logiciel PC gratuit et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-microsoft-store-dev.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/logo.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:title" content="Microsoft Store Dev · Logiciel PC gratuit · MyBlackWhite"><meta property="og:description" content="Microsoft Store Dev : Le tableau de bord développeur du Microsoft Store dans sa propre fenêtre. Logiciel PC gratuit et open source par MyBlackWhite."><meta property="og:url" content="https://scalariapp-byte.github.io/appli-microsoft-store-dev.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/microsoft-store-dev.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"DesktopApplication","name":"Microsoft Store Dev","description":"Une petite appli de bureau qui ouvre le tableau de bord développeur du Microsoft Store et garde ton compte connecté d'un lancement à l'autre.","operatingSystem":"Windows","applicationCategory":"UtilitiesApplication","programmingLanguage":"Java","url":"https://scalariapp-byte.github.io/appli-microsoft-store-dev.html","codeRepository":"https://github.com/scalariapp-byte/Microsoft-store-dev","offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"publisher":{"@type":"Organization","@id":"https://scalariapp-byte.github.io/#orga","name":"MyBlackWhite","url":"https://scalariapp-byte.github.io/","logo":"https://scalariapp-byte.github.io/assets/logo.png","sameAs":["https://www.youtube.com/@myblackwhite.officiel","https://www.tiktok.com/@myblackwhite.officiel","https://discord.gg/JAg7dEp3c","https://github.com/scalariapp-byte"]}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Applis","item":"https://scalariapp-byte.github.io/applis.html"},{"@type":"ListItem","position":2,"name":"Microsoft Store Dev","item":"https://scalariapp-byte.github.io/appli-microsoft-store-dev.html"}]}]}</script>
 <!--/seo-->
 </head>
@@ -35,6 +35,7 @@ document.getElementById('haut').innerHTML = `<div>
     ${A.demo ? `<a class="btn coul" href="${A.demo}">Essayer l'aperçu</a>` : ''}
     ${A.telecharger ? `<a class="btn ${A.demo ? '' : 'coul'}" href="#code" data-onglet="versions">Télécharger</a>` : ''}
     ${A.site ? `<a class="btn ${A.demo || A.telecharger ? '' : 'coul'}" href="${A.site}">Ouvrir l'appli web</a>` : ''}
+    ${A.tuto ? `<a class="btn" href="${A.tuto}">Lire le tuto</a>` : ''}
     <a class="btn" href="#code" data-onglet="fichiers">${ICO.gh.replace('<svg', '<svg class="ico" style="fill:currentColor;stroke:none"')} Voir le code</a>
   </div></div>
   <div class="vitrine apparait" data-d="100">${maquette(A)}</div>`;
@@ -75,6 +76,7 @@ document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('clic
 
 api('').then(r => {
   document.getElementById('stats').innerHTML = [r.language, '★ ' + r.stargazers_count, r.license ? r.license.spdx_id : '', 'Mis à jour le ' + date(r.pushed_at)].filter(Boolean).map(esc).map(s => `<span>${s}</span>`).join('');
+  api('/releases?per_page=100').then(l => { const n = l.reduce((s, v) => s + (v.assets || []).reduce((x, f) => x + f.download_count, 0), 0); if (n) document.getElementById('stats').insertAdjacentHTML('afterbegin', `<span><b>${n.toLocaleString('fr-FR')}</b> téléchargements</span>`); }).catch(() => {});
 }).catch(() => { });
 api('/releases?per_page=20').then(l => { const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
 
