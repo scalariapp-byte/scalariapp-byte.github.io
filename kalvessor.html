@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalvessor · ton cercle privé · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="kalvessor" style="--a:#f97316;--a2:#fb923c">
+<div class="fiche-hero"><div class="l">
+  <div>
+    <div class="ariane apparait"><a href="applis.html">Applis</a> / <a href="applis.html?t=android">Appli Android</a></div>
+    <h1 class="apparait" data-d="60" style="display:flex;align-items:center;gap:18px"><img src="assets/kalvessor/icone.png" alt="" style="width:72px;border-radius:20px">Kalvessor</h1>
+    <p class="desc apparait" data-d="120">Toute ta famille, ou toute ton équipe, dans une seule appli privée : discussions, carte, agenda et notes. Tes messages et tes positions restent chez toi, sur ton propre serveur.</p>
+    <div class="btns apparait" data-d="180"><a class="btn coul" href="#video">Voir la présentation</a><a class="btn" href="https://discord.gg/JAg7dEp3c">Demander de l'aide</a></div>
+    <p class="apparait" data-d="240" style="color:var(--d);font-size:14px;margin-top:18px">Bientôt sur Google Play. C'est la version publique de Cercle, l'appli que j'utilise chaque jour avec mes proches.</p>
+  </div>
+  <div class="vitrine apparait" data-d="100"><div class="tel"><div class="ecran"><img class="cap" src="assets/kalvessor/discussion.webp" alt="Discussion dans Kalvessor"></div></div></div>
+</div></div>
+
+<section style="padding-top:40px"><div class="l"><span class="sur apparait">En images</span><h2 class="apparait">L'appli, écran par écran</h2></div>
+<div class="captures" id="caps"></div></section>
+
+<section style="padding-top:0"><div class="l">
+  <span class="sur apparait">Ce qu'elle fait</span><h2 class="apparait">Tout ce qu'il faut pour un petit groupe</h2><p class="sous apparait">Un « cercle », c'est un groupe de personnes invitées. Tu peux être dans plusieurs cercles et passer de l'un à l'autre.</p>
+  <div class="points" id="pts"></div>
+</div></section>
+
+<section id="video" style="padding-top:20px"><div class="l">
+  <span class="sur apparait">Présentée sur YouTube</span><h2 class="apparait">La présentation en vidéo</h2>
+  <div class="apparait" style="border-radius:22px;overflow:hidden;border:1px solid var(--b);box-shadow:0 40px 100px -30px #f9731680;margin:30px 0 60px"><div class="video" style="border:0;border-radius:0"><button class="vue" style="background-image:url(https://i.ytimg.com/vi/zd6U71DSMTU/maxresdefault.jpg)" data-v="zd6U71DSMTU" aria-label="Lire la présentation"></button></div></div>
+  <span class="sur apparait">Tutos</span><h2 class="apparait">L'installer chez toi</h2><p class="sous apparait">Choisis ce que tu as déjà : un PC, un Raspberry Pi, un NAS, un vieux PC sous Linux, Docker, ou rien du tout avec Firebase.</p>
+  <div class="videos" id="tutos"></div>
+</div></section>
+<script src="assets/apps.js"></script><script src="assets/site.js"></script>
+<script>
+document.getElementById('caps').innerHTML = [['discussion', 'Discussions et sondages'], ['carte', 'Carte du cercle'], ['agenda', 'Agenda partagé'], ['notes', 'Notes et listes de courses'], ['famille', 'Pour la famille aussi']].map((c, i) => `<figure class="apparait" data-d="${i * 90}"><div class="tel"><div class="ecran"><img class="cap" src="assets/kalvessor/${c[0]}.webp" alt="${c[1]}" loading="lazy"></div></div><figcaption>${c[1]}</figcaption></figure>`).join('');
+document.getElementById('pts').innerHTML = [
+  ['D', 'Discussions', "Salons pour tout le cercle, groupes et messages privés. Photos, documents, réactions, réponses, sondages et messages épinglés."],
+  ['C', 'Carte', "Vois où sont les membres sur une carte OpenStreetMap. Les positions sont demandées seulement quand quelqu'un ouvre la carte."],
+  ['A', 'Agenda', "Rendez-vous et tâches partagés, anniversaires, rappels. Chaque événement peut être visible par tous ou par quelques personnes."],
+  ['N', 'Notes', "Bloc-notes partagé, avec photos, fichiers et listes de courses qu'on coche à plusieurs."],
+  ['S', 'Chez toi', "Ton serveur : un PC, un Raspberry Pi, un NAS ou Docker. Ou un Firebase gratuit créé pour toi par l'appli."],
+  ['P', 'Privé', "Pas de serveur commun, pas de publicité, pas de revente de tes messages ni de tes positions."]
+].map((p, i) => `<div class="point apparait" data-d="${(i % 3) * 80}"><i>${p[0]}</i><h3>${p[1]}</h3><p>${p[2]}</p></div>`).join('');
+document.getElementById('tutos').innerHTML = VIDEOS.slice(2).map(carteVideo).join('');
+</script>
+</body></html>

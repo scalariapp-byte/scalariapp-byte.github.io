@@ -1,0 +1,94 @@
+/* En-tête, pied de page, recherche et animations communes à toutes les pages. */
+(() => {
+  const ici = document.body.dataset.page || '';
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  window.esc = esc;
+  const ICO = {
+    loupe: '<svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    yt: '<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15.1V8.9L15.5 12Z"/></svg>',
+    tt: '<svg viewBox="0 0 24 24"><path d="M16.6 2h-3.4v13.6a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.3a6.3 6.3 0 1 0 5.4 6.3V8.7a8 8 0 0 0 4.7 1.5V6.8a4.7 4.7 0 0 1-4.7-4.8Z"/></svg>',
+    dc: '<svg viewBox="0 0 24 24"><path d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1A19.8 19.8 0 0 0 6.1 21l1.3-2a12.7 12.7 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4-2 1 1.3 2a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.6ZM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/></svg>',
+    gh: '<svg viewBox="0 0 24 24"><path d="M12 .5a11.5 11.5 0 0 0-3.6 22.4c.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>'
+  };
+  window.ICO = ICO;
+  window.RESEAUX = { youtube: 'https://www.youtube.com/@myblackwhite.officiel', tiktok: 'https://www.tiktok.com/@myblackwhite.officiel', discord: 'https://discord.gg/JAg7dEp3c', github: 'https://github.com/scalariapp-byte' };
+  const R = window.RESEAUX;
+  const PAGES = [['index.html', 'Accueil', 'accueil'], ['applis.html', 'Applis', 'applis'], ['kalvessor.html', 'Kalvessor', 'kalvessor'], ['videos.html', 'Vidéos', 'videos'], ['demo/', 'Essayer Assistant IA', 'demo']];
+  const racine = document.body.dataset.racine || '';
+
+  document.body.insertAdjacentHTML('afterbegin', `<header class="entete"><div class="l">
+    <a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>
+    <nav class="liens">${PAGES.map(p => `<a href="${racine}${p[0]}"${p[2] === ici ? ' class="ici"' : ''}>${p[1]}</a>`).join('')}</nav>
+    <button class="chercher" type="button" aria-label="Rechercher">${ICO.loupe}<span>Rechercher…</span><kbd>Ctrl K</kbd></button>
+    <button class="burger" type="button" aria-label="Menu"><i></i></button>
+  </div></header>`);
+  document.body.insertAdjacentHTML('beforeend', `<footer class="pied"><div class="l">
+    <div><a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p style="margin:12px 0 0;max-width:330px">Des applis simples, faites avec l'IA. Code ouvert sous licence libre.</p></div>
+    <nav>${PAGES.map(p => `<a href="${racine}${p[0]}">${p[1]}</a>`).join('')}</nav>
+    <div class="icones"><a href="${R.youtube}" aria-label="YouTube">${ICO.yt}</a><a href="${R.tiktok}" aria-label="TikTok">${ICO.tt}</a><a href="${R.discord}" aria-label="Discord">${ICO.dc}</a><a href="${R.github}" aria-label="GitHub">${ICO.gh}</a></div>
+  </div><div class="l" style="margin-top:30px">© ${new Date().getFullYear()} MyBlackWhite</div></footer>
+  <div class="rech" role="dialog" aria-label="Recherche"><div class="boite"><label>${ICO.loupe}<input placeholder="Chercher une appli, une page, une vidéo…" autocomplete="off"></label><div class="res"></div></div></div>`);
+
+  const ent = document.querySelector('.entete');
+  ent.querySelector('.burger').onclick = () => ent.classList.toggle('menu-ouvert');
+
+  /* Recherche */
+  const rech = document.querySelector('.rech'), champ = rech.querySelector('input'), res = rech.querySelector('.res');
+  const sansAccent = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const tout = () => [
+    ...(window.APPS || []).map(a => ({ g: 'Applis', t: a.nom, s: a.court, u: racine + window.lienApp(a), a, mots: [a.nom, a.court, a.desc, window.TYPES[a.type], a.lang, ...(a.points || [])].join(' ') })),
+    ...PAGES.map(p => ({ g: 'Pages', t: p[1], s: 'Page du site', u: racine + p[0], mots: p[1] })),
+    ...(window.VIDEOS || []).map(v => ({ g: 'Vidéos', t: v[1], s: 'Vidéo YouTube', u: 'https://www.youtube.com/watch?v=' + v[0], mots: v[1] + ' vidéo youtube' })),
+    { g: 'Réseaux', t: 'YouTube', s: '@myblackwhite.officiel', u: R.youtube, mots: 'youtube chaine video' },
+    { g: 'Réseaux', t: 'TikTok', s: '@myblackwhite.officiel', u: R.tiktok, mots: 'tiktok' },
+    { g: 'Réseaux', t: 'Discord', s: 'Rejoindre le serveur', u: R.discord, mots: 'discord aide serveur communaute' },
+    { g: 'Réseaux', t: 'GitHub', s: 'Tout le code', u: R.github, mots: 'github code depot source' }
+  ];
+  let sel = 0, liste = [];
+  const affiche = () => {
+    const q = sansAccent(champ.value.trim());
+    liste = tout().filter(x => !q || q.split(/\s+/).every(m => sansAccent(x.t + ' ' + x.mots).includes(m))).slice(0, 30);
+    sel = 0;
+    if (!liste.length) { res.innerHTML = '<p>Rien trouvé. Essaie un autre mot.</p>'; return; }
+    let g = '', h = '';
+    liste.forEach((x, i) => {
+      if (x.g !== g) { g = x.g; h += `<h5>${esc(g)}</h5>`; }
+      const ic = x.a ? `<i style="background:linear-gradient(135deg,${x.a.a},${x.a.a2})">${esc(x.a.nom[0])}</i>` : `<i style="background:#ffffff14">${esc(x.t[0])}</i>`;
+      h += `<a href="${esc(x.u)}" data-i="${i}"${i === 0 ? ' class="sel"' : ''}>${ic}<div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div></a>`;
+    });
+    res.innerHTML = h;
+  };
+  const ouvrir = () => { rech.classList.add('ouvert'); champ.value = ''; affiche(); setTimeout(() => champ.focus(), 30); };
+  const fermer = () => rech.classList.remove('ouvert');
+  window.ouvrirRecherche = ouvrir;
+  ent.querySelector('.chercher').onclick = ouvrir;
+  rech.onclick = e => { if (e.target === rech) fermer(); };
+  champ.oninput = affiche;
+  champ.onkeydown = e => {
+    const els = res.querySelectorAll('a');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + els.length) % els.length;
+      els.forEach((a, i) => a.classList.toggle('sel', i === sel)); els[sel]?.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && els[sel]) location.href = els[sel].href;
+  };
+  addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); rech.classList.contains('ouvert') ? fermer() : ouvrir(); }
+    else if (e.key === '/' && !/input|textarea/i.test(document.activeElement.tagName)) { e.preventDefault(); ouvrir(); }
+    else if (e.key === 'Escape') fermer();
+  });
+
+  /* Apparition au défilement */
+  const vu = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); vu.unobserve(e.target); } }), { threshold: .12 });
+  window.animer = (racineEl = document) => racineEl.querySelectorAll('.apparait:not(.vu)').forEach((el, i) => { el.style.transitionDelay = (el.dataset.d || 0) + 'ms'; vu.observe(el); });
+  addEventListener('DOMContentLoaded', () => window.animer());
+
+  /* Fondu en changeant de page */
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || a.target || a.hasAttribute('download')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || (u.pathname === location.pathname && u.hash)) return;
+    e.preventDefault(); document.body.classList.add('sort'); setTimeout(() => location.href = u.href, 160);
+  });
+  addEventListener('pageshow', () => document.body.classList.remove('sort'));
+})();

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les applis · MyBlackWhite</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
+<link rel="stylesheet" href="assets/style.css"></head>
+<body data-page="applis">
+<section style="padding-top:60px"><div class="l">
+  <span class="sur apparait">Catalogue</span>
+  <h2 class="apparait">Toutes les applis</h2>
+  <p class="sous apparait">Android, web ou Windows : choisis une appli pour voir son aperçu, ses fonctions et son code.</p>
+  <div class="filtres apparait"><button class="ici" data-t="">Toutes</button><button data-t="android">Android</button><button data-t="web">Web</button><button data-t="windows">PC</button><input type="search" placeholder="Filtrer…" aria-label="Filtrer les applis"></div>
+  <div class="grille" id="g"></div><p class="vide" id="vide">Aucune appli ne correspond.</p>
+</div></section>
+<script src="assets/apps.js"></script><script src="assets/site.js"></script>
+<script>
+const g = document.getElementById('g'), champ = document.querySelector('.filtres input');
+let type = new URLSearchParams(location.search).get('t') || '';
+const sa = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function dessine() {
+  document.querySelectorAll('.filtres button').forEach(b => b.classList.toggle('ici', b.dataset.t === type));
+  const q = sa(champ.value.trim());
+  const l = APPS.filter(a => (!type || a.type === type) && (!q || sa([a.nom, a.court, a.desc, a.lang, ...a.points].join(' ')).includes(q)));
+  g.innerHTML = l.map((a, i) => `<a class="carte apparait" data-d="${(i % 3) * 80}" href="${lienApp(a)}" style="--a:${a.a};--a2:${a.a2}"><div class="scene">${maquette(a)}</div><div class="infos"><span class="puce">${TYPES[a.type]} · ${esc(a.lang)}</span><h3>${esc(a.nom)}</h3><p>${esc(a.court)}</p></div></a>`).join('');
+  document.getElementById('vide').style.display = l.length ? 'none' : 'block';
+  animer(g);
+}
+document.querySelectorAll('.filtres button').forEach(b => b.onclick = () => { type = b.dataset.t; history.replaceState(null, '', type ? '?t=' + type : location.pathname); dessine(); });
+champ.oninput = dessine; dessine();
+</script>
+</body></html>
