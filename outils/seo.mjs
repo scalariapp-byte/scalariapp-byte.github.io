@@ -24,7 +24,8 @@ function tete(html, { titre, desc, url, jsonld, type = 'website', image = SITE +
 <meta name="description" content="${esc(desc)}"><link rel="canonical" href="${SITE}${url}">
 <meta property="og:type" content="${type}"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="${esc(titre)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${SITE}${url}"><meta property="og:image" content="${image}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<script data-goatcounter="https://myblackwhite.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>${jsonld ? `\n<script type="application/ld+json">${JSON.stringify(jsonld)}</script>` : ''}
 <!--/seo-->`;
   html = html.replace(/<!--seo-->[\s\S]*?<!--\/seo-->\n?/, '')
     .replace(/<meta name="description"[^>]*>/, '').replace(/<meta property="og:(title|image)"[^>]*>/g, '')
