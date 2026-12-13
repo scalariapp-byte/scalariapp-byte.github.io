@@ -79,7 +79,7 @@
   });
 
   /* Apparition au défilement */
-  const vu = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); vu.unobserve(e.target); } }), { threshold: .12 });
+  const vu = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vu'); vu.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
   window.animer = (racineEl = document) => racineEl.querySelectorAll('.apparait:not(.vu)').forEach((el, i) => { el.style.transitionDelay = (el.dataset.d || 0) + 'ms'; vu.observe(el); });
   addEventListener('DOMContentLoaded', () => window.animer());
 

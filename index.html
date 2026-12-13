@@ -33,7 +33,11 @@
 
 <section class="rejoindre"><div class="l">
   <h2>On reste en contact&nbsp;?</h2>
-  <p class="sous">Les nouvelles applis sortent d'abord sur YouTube et TikTok. Une question ou un bug : passe sur le Discord.</p>
+  <div class="parle">
+    <p><b>Une idée d'appli ? Dis-le-moi.</b> Et si tu veux juste parler, passe sur mon Discord.</p>
+    <a class="btn coul" id="dc" href="#">Rejoindre le Discord</a>
+  </div>
+  <p class="sous">Les nouvelles applis sortent d'abord sur YouTube et TikTok.</p>
   <div class="reseaux" id="res"></div>
 </div></section>
 
@@ -47,6 +51,7 @@ const cliches = UNE.map((a, i) => `<a class="cliche${i === 0 ? ' entoure' : ''}"
 document.getElementById('bande').innerHTML = cliches + cliches.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
 document.getElementById('portes').innerHTML = [['android', 'Applis Android', 'Pour ton téléphone'], ['windows', 'Logiciels PC', 'Pour Windows'], ['web', 'Applis web', 'Rien à installer']].map(p => `<a class="porte" href="applis.html?t=${p[0]}"><b>${nb(p[0])}</b><span><strong>${p[1]}</strong><small>${p[2]}</small></span></a>`).join('');
 const R = RESEAUX;
+document.getElementById('dc').href = R.discord;
 document.getElementById('res').innerHTML = [['YouTube', 'S\'abonner', R.youtube, '#ff0033', ICO.yt], ['TikTok', 'Suivre', R.tiktok, '#111', ICO.tt], ['Discord', 'Rejoindre', R.discord, '#5865f2', ICO.dc], ['GitHub', 'Tout le code', R.github, '#24292f', ICO.gh]].map(r => `<a class="reseau" href="${r[2]}"><i style="background:${r[3]}">${r[4]}</i><div><b>${r[0]}</b><small>${r[1]}</small></div></a>`).join('');
 </script>
 </body></html>

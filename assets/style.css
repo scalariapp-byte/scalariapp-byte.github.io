@@ -485,3 +485,8 @@ html,body{overflow-x:clip}
 .st-note{color:var(--d);font-size:14px;margin-top:22px;max-width:70ch}
 @media(max-width:800px){.st-gros{grid-template-columns:1fr 1fr}}
 .st-gros+h2{margin-top:70px}
+/* Accueil : appel Discord */
+.parle{margin:22px 0 30px;padding:22px 24px;border:2px solid var(--rouge,#e0262b);border-radius:6px;display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center;justify-content:space-between}
+.parle p{margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.45;flex:1 1 280px}
+.parle b{display:block;font-size:1.25em;margin-bottom:4px}
+.parle .btn{flex:none}
