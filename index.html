@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MyBlackWhite · Applis Android, Windows et IA</title>
+<meta name="description" content="Projets de MyBlackWhite : Assistant IA, applis Android, outils Windows. Tout est open source sur GitHub.">
+<link rel="icon" href="demo/assistant.ico">
+<style>
+:root{--f:#0a0a0b;--c:#141416;--b:#ffffff1a;--t:#f4f4f5;--d:#a1a1aa;--a:#8b5cf6;--a2:#ec4899}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--f);color:var(--t);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+a{color:inherit;text-decoration:none}.l{max-width:1120px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:5;backdrop-filter:blur(14px);background:#0a0a0bcc;border-bottom:1px solid var(--b)}nav .l{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}.logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:#000;font:900 15px/1 system-ui;font-style:normal}
+nav .liens{margin-left:auto;display:flex;gap:22px;color:var(--d);font-size:14.5px}nav .liens a:hover{color:var(--t)}
+.hero{padding:110px 0 80px;position:relative;overflow:hidden}.hero:before{content:"";position:absolute;inset:-30% -10% auto;height:520px;background:radial-gradient(closest-side,#8b5cf633,transparent),radial-gradient(closest-side at 80% 40%,#ec489926,transparent);z-index:-1}
+.hero small{color:var(--a);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.03em}h1 span{background:linear-gradient(90deg,var(--a),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;color:var(--d);font-size:18.5px;margin:0 0 32px}.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:13px 22px;border-radius:12px;font-weight:650;border:1px solid var(--b);transition:.2s}.btn.f{background:linear-gradient(90deg,var(--a),var(--a2));border:0}.btn:hover{transform:translateY(-2px)}
+.chiffres{display:flex;gap:46px;margin-top:56px;flex-wrap:wrap}.chiffres b{display:block;font-size:34px;line-height:1}.chiffres span{color:var(--d);font-size:14px}
+section{padding:80px 0}h2{font-size:36px;letter-spacing:-.02em;margin:0 0 10px}.sous{color:var(--d);margin:0 0 36px;max-width:620px}
+.vedette{display:grid;grid-template-columns:1fr 1.25fr;gap:44px;align-items:center;background:var(--c);border:1px solid var(--b);border-radius:24px;padding:40px}
+.vedette img{width:100%;border-radius:14px;border:1px solid var(--b);box-shadow:0 30px 80px #0009}.vedette ul{padding:0;list-style:none;margin:18px 0 26px}.vedette li{padding:6px 0 6px 28px;position:relative;color:#d4d4d8}.vedette li:before{content:"";position:absolute;left:0;top:14px;width:14px;height:7px;border-left:2px solid var(--a);border-bottom:2px solid var(--a);transform:rotate(-45deg)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.carte{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:18px;background:var(--c);border:1px solid var(--b);transition:.2s}.carte:hover{border-color:#8b5cf688;transform:translateY(-3px)}
+.c-haut{display:flex;align-items:center;gap:10px}.c-haut b{font-size:17.5px}.c-haut i{margin-left:auto;font-style:normal;font-size:12px;color:var(--d)}.carte p{margin:0;color:var(--d);font-size:14.5px;flex:1}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{font-size:11.5px;padding:3px 9px;border-radius:20px;background:#8b5cf61f;color:#c4b5fd}
+.contact{text-align:center;background:var(--c);border:1px solid var(--b);border-radius:24px;padding:56px 24px}.contact .btns{justify-content:center}
+footer{padding:34px 0;color:var(--d);font-size:13.5px;border-top:1px solid var(--b)}
+@media(max-width:860px){.vedette{grid-template-columns:1fr;padding:26px}nav .liens{display:none}}
+</style></head><body>
+<nav><div class="l"><a class="logo" href="#"><i>M/W</i>MyBlackWhite</a><div class="liens"><a href="#assistant">Assistant IA</a><a href="#projets">Projets</a><a href="#contact">Contact</a><a href="https://github.com/scalariapp-byte">GitHub</a></div></div></nav>
+<header class="hero"><div class="l">
+<small>Développeur indépendant</small>
+<h1>Des applis simples,<br><span>faites avec l'IA.</span></h1>
+<p>Je crée des applis Android, des outils pour Windows et un tableau de bord pour travailler avec Claude Code et des IA locales. Tout est open source.</p>
+<div class="btns"><a class="btn f" href="demo/">Essayer Assistant IA</a><a class="btn" href="#projets">Voir les projets</a></div>
+<div class="chiffres"><div><b>15</b><span>projets publics</span></div><div><b>Android</b><span>Kotlin, Compose</span></div><div><b>Windows</b><span>Python, C#</span></div><div><b>IA</b><span>Claude, Ollama</span></div></div>
+</div></header>
+<section id="assistant"><div class="l"><div class="vedette">
+<div><small style="color:var(--a);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px">Projet phare</small><h2>Assistant IA</h2>
+<p class="sous" style="margin:0">Le tableau de bord de tes projets avec Claude Code et des IA locales, sur Windows.</p>
+<ul><li>Projets avec journal : réalisations et soucis réglés</li><li>Claude Code en direct, et les tokens consommés</li><li>Équipe d'IA locales, coupée par un interrupteur protégé</li><li>GitHub en un clic, téléphone Android branché</li></ul>
+<div class="btns"><a class="btn f" href="demo/">Tester l'aperçu</a><a class="btn" href="https://github.com/scalariapp-byte/assistant-ia">Installer</a></div></div>
+<a href="demo/"><img src="demo/apercu.png" alt="Aperçu d'Assistant IA" loading="lazy"></a>
+</div></div></section>
+<section id="projets"><div class="l"><h2>Projets</h2><p class="sous">Tous mes projets publics sur GitHub, du plus récent au plus ancien.</p>
+<div class="grille">
+<a class="carte" href="https://github.com/scalariapp-byte/assistant-ia"><div class="c-haut"><b>Assistant IA</b><i>Python</i></div><p>Tableau de bord de tes projets avec Claude Code et des IA locales, sur Windows. Journal, équipe d&#x27;IA, GitHub, téléphone Android.</p><div class="tags"><span>claude-code</span><span>ia</span><span>ollama</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/qbit-pilote"><div class="c-haut"><b>Qbit Pilote</b><i>HTML</i></div><p>Telecommande Bluetooth pour robot Qbit (micro:bit)</p><div class="tags"><span>bluetooth</span><span>microbit</span><span>robot</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/stream_deck"><div class="c-haut"><b>Stream Deck</b><i>Kotlin</i></div><p>Transforme un vieux téléphone Android en Stream Deck pour le PC Windows, relié en USB : lancer jeux et applis, raccourcis, performances en direct.</p><div class="tags"><span>android</span><span>kotlin</span><span>stream-deck</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/pagivore"><div class="c-haut"><b>Pagivore</b><i>JavaScript</i></div><p>Appli de collection de BD et mangas (web + APK), publiée avec GitHub Pages.</p><div class="tags"><span>bd</span><span>collection</span><span>github-pages</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Mes-Fanfics"><div class="c-haut"><b>Mes Fanfics</b><i>JavaScript</i></div><p>Appli Android pour ranger les fanfics que tu aimes à partir de leurs liens (AO3, FanFiction.net, Wattpad).</p><div class="tags"><span>android</span><span>ao3</span><span>fanfiction</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Manga-scan"><div class="c-haut"><b>Manga scan</b><i>JavaScript</i></div><p>Lecteur de manga web (et APK) qui récupère catalogue, chapitres et pages depuis l&#x27;API publique de MangaDex.</p><div class="tags"><span>javascript</span><span>lecteur</span><span>manga</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Youfree"><div class="c-haut"><b>Youfree</b><i>TypeScript</i></div><p>Appli Android pour regarder YouTube sans pub, sans compte et sans serveur intermédiaire.</p><div class="tags"><span>android</span><span>youtube</span><span>lecteur-video</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Navigateur"><div class="c-haut"><b>Navigateur</b><i>Kotlin</i></div><p>Lecteur Android de fanfictions au design sombre : AO3 et Wattpad, favoris, liste à lire, abonnements, nouveaux chapitres.</p><div class="tags"><span>android</span><span>ao3</span><span>fanfiction</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Reddit-service"><div class="c-haut"><b>Folder Fences</b><i>Kotlin</i></div><p>Folder Fences : widget Android de dossiers d&#x27;applis aux coins arrondis.</p><div class="tags"><span>android</span><span>kotlin</span><span>widget</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Launcher"><div class="c-haut"><b>Launcher</b><i>Java</i></div><p>Lanceur Android avec gestes recréés (accueil, récents, retour) et zones de gestes au-dessus de la barre de navigation.</p><div class="tags"><span>android</span><span>java</span><span>launcher</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Livre.com"><div class="c-haut"><b>Livre.com</b><i>TypeScript</i></div><p>Appli web installable (PWA) pour tes livres : bibliothèque, suivi de lecture, statistiques, prêts et calendrier. Marche hors ligne.</p><div class="tags"><span>lecture</span><span>livres</span><span>pwa</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Galerie"><div class="c-haut"><b>Galerie</b><i>Kotlin</i></div><p>Galerie photo Android (Kotlin, Jetpack Compose) : éditeur avec filtres et courbes, carte des photos, capture d&#x27;image depuis une vidéo.</p><div class="tags"><span>android</span><span>galerie</span><span>jetpack-compose</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Gestionnaire-de-fichiers-android"><div class="c-haut"><b>Gestionnaire de fichiers android</b><i>Kotlin</i></div><p>Gestionnaire de fichiers Android (Kotlin, Jetpack Compose, Material 3). Tes fichiers ne quittent pas le téléphone.</p><div class="tags"><span>android</span><span>fichiers</span><span>jetpack-compose</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Microsoft-store-dev"><div class="c-haut"><b>Microsoft store dev</b><i>Java</i></div><p>Appli de bureau (Windows, macOS, Linux) qui ouvre le tableau de bord développeur du Microsoft Store dans sa propre fenêtre.</p><div class="tags"><span>bureau</span><span>electron</span><span>microsoft-store</span></div></a>
+<a class="carte" href="https://github.com/scalariapp-byte/Bimoji-comme-snap"><div class="c-haut"><b>Bimoji</b><i>JavaScript</i></div><p>Appli Android : tes stickers proposés pendant que tu tapes, dans n&#x27;importe quelle appli de chat (WhatsApp, Messages, Instagram, Telegram...).</p><div class="tags"><span>android</span><span>apk</span><span>clavier</span></div></a>
+</div></div></section>
+<section id="contact"><div class="l"><div class="contact"><h2>On en parle ?</h2><p class="sous" style="margin:0 auto 28px">Une question, une idée, un bug : passe sur le Discord ou ouvre un ticket sur GitHub.</p>
+<div class="btns"><a class="btn f" href="https://discord.gg/U9ckdzdNf">Rejoindre le Discord</a><a class="btn" href="https://github.com/scalariapp-byte">Mon GitHub</a></div></div></div></section>
+<footer><div class="l">© 2026 MyBlackWhite · Fait à la main, avec un coup de main de Claude.</div></footer>
+</body></html>
