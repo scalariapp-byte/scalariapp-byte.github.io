@@ -16,7 +16,7 @@ export const TUTOS = [
     ['Surveille ton PC', "L'appli affiche en direct l'utilisation du processeur, de la carte graphique et de la mémoire : pratique pendant une partie ou un stream."],
   ],
   faq: [
-    ['Est-ce que c\'est gratuit ?', "Oui. L'appli est gratuite et son code est ouvert sur GitHub."],
+    ['Est-ce que c\'est gratuit ?', "Oui. L'appli est gratuite, et son code est visible sur GitHub pour un usage personnel."],
     ['Faut-il un téléphone récent ?', "Non, c'est justement fait pour redonner une utilité à un vieux téléphone Android."],
     ['Pourquoi en USB et pas en Wi-Fi ?', "Le câble évite les coupures et les décalages, et le téléphone se recharge en même temps."],
   ],

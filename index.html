@@ -4,7 +4,7 @@
 
 <link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
 
-<link rel="stylesheet" href="assets/style.css?v=4a82c08c"><!--seo-->
+<link rel="stylesheet" href="assets/style.css?v=7ee1b5c1"><!--seo-->
 <meta name="description" content="MyBlackWhite : 11 applis Android, logiciels Windows et applis web gratuits, faits avec l'IA. Assistant IA, Kalvessor, Stream Deck et plus."><link rel="canonical" href="https://scalariapp-byte.github.io/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="MyBlackWhite · Applis Android, logiciels PC et applis web gratuits"><meta property="og:description" content="MyBlackWhite : 11 applis Android, logiciels Windows et applis web gratuits, faits avec l'IA. Assistant IA, Kalvessor, Stream Deck et plus."><meta property="og:url" content="https://scalariapp-byte.github.io/"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -18,7 +18,7 @@
   <div class="grille-tete">
     <h1>Des applis simples, faites avec <em>l'IA<svg viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden="true"><path d="M18 52C10 22 150 4 186 34c22 20-30 58-104 60C30 95 4 70 22 40 38 16 120 6 160 18"/></svg></em>.</h1>
     <div>
-      <p class="lede">Je crée des applis Android, des outils Windows et des applis web, et tout le code est ouvert.</p>
+      <p class="lede">Je crée des applis Android, des outils Windows et des applis web, et tout le code est visible sur GitHub.</p>
       <div class="btns"><a class="btn coul" href="applis.html">Voir les applis</a><a class="btn" id="abonne" href="#">S'abonner</a></div>
     </div>
   </div>
@@ -48,14 +48,20 @@
   <div class="reseaux" id="res"></div>
 </div></section>
 
-<script src="assets/apps.js?v=d90499c9"></script><script src="assets/site.js?v=21cc2109"></script>
+<script src="assets/apps.js?v=8a5101a4"></script><script src="assets/site.js?v=71965aca"></script>
 <script>
 const A = APPS, nb = t => A.filter(a => a.type === t).length;
 document.getElementById('abonne').href = RESEAUX.youtube;
-document.getElementById('tampon').innerHTML = `<span><b>Planche n°1</b></span><span>MyBlackWhite</span><span><b>${A.length}</b> clichés</span><span>Android · PC · Web</span><span>Code ouvert</span>`;
+document.getElementById('tampon').innerHTML = `<span><b>Planche n°1</b></span><span>MyBlackWhite</span><span><b>${A.length}</b> clichés</span><span>Android · PC · Web</span><span>Usage perso</span>`;
 const UNE = ['assistant-ia', 'stream-deck', 'galerie', 'kalvessor', 'fanfichub', 'fichiers'].map(id => A.find(a => a.id === id)).filter(Boolean);
 const cliches = UNE.map((a, i) => `<a class="cliche${i === 0 ? ' entoure' : ''}" href="${lienApp(a)}"><span class="num"><span>${String(i + 1).padStart(2, '0')}A</span><span>${TYPES[a.type]}</span></span><div class="scene">${maquette(a)}</div><b>${esc(a.nom)}</b>${i === 0 ? '<span class="note" aria-hidden="true">à essayer !</span>' : ''}</a>`).join('');
-document.getElementById('bande').innerHTML = cliches + cliches.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+const bande = document.getElementById('bande');
+bande.innerHTML = cliches + cliches.replace(/<a /g, '<a tabindex="-1" aria-hidden="true" ');
+// Appui long : la bande s'arrête pendant l'appui, puis repart ; pas de menu ni de sélection.
+const tenir = t => bande.parentElement.classList.toggle('tenu', t);
+bande.addEventListener('touchstart', () => tenir(true), { passive: true });
+['touchend', 'touchcancel'].forEach(ev => bande.addEventListener(ev, () => tenir(false)));
+bande.addEventListener('contextmenu', e => e.preventDefault());
 const SOUS = { Android: nb('android') + ' applis pour ton téléphone', PC: nb('windows') + ' logiciels pour Windows', Web: nb('web') + ' applis, rien à installer', Kalvessor: 'Ta famille dans une seule appli', 'Vidéos': 'Les démos sur YouTube', Tutos: 'Pas à pas, en images', Skills: 'Mes commandes Claude Code', Stats: 'Les chiffres en direct', 'Essayer Assistant IA': 'La démo, dans ton navigateur' };
 document.getElementById('bobine-l').innerHTML = [...document.querySelectorAll('.entete .liens a')].slice(1).map((a, i) => `<a href="${a.getAttribute('href')}" data-film="${esc(a.dataset.film)}"><span class="n">${String(i + 2).padStart(2, '0')}A</span><span><b>${esc(a.textContent)}</b><small>${esc(SOUS[a.textContent] || '')}</small></span><span class="f" aria-hidden="true">▸</span></a>`).join('');
 const R = RESEAUX;

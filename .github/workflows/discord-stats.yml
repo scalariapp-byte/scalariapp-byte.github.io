@@ -2,7 +2,8 @@ name: Tableau de bord Discord
 
 # Toutes les 30 minutes : nouvelles visites et téléchargements envoyés sur Discord,
 # et mise à jour du message « Tableau de bord ». Secrets : DISCORD_WEBHOOK, GOATCOUNTER_TOKEN,
-# et DISCORD_WEBHOOK_TABLEAU (facultatif) pour publier le tableau dans un autre salon.
+# DISCORD_WEBHOOK_TABLEAU (facultatif) : salon du tableau et du bilan du lundi ;
+# DISCORD_WEBHOOK_ANNONCES (facultatif) : nouvelles versions et paliers de téléchargements.
 on:
   schedule:
     - cron: "*/30 * * * *"
@@ -29,6 +30,7 @@ jobs:
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DISCORD_WEBHOOK_TABLEAU: ${{ secrets.DISCORD_WEBHOOK_TABLEAU }}
+          DISCORD_WEBHOOK_ANNONCES: ${{ secrets.DISCORD_WEBHOOK_ANNONCES }}
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STATE_FILE: state.json
