@@ -36,6 +36,7 @@ async function gc(chemin, params = {}) {
     if (!gcErreur) console.log("::warning::Clé GoatCounter refusée (" + (await r.text()) + ") : vérifie le secret GOATCOUNTER_TOKEN (Settings → API sur GoatCounter, permission « Read statistics »). Les téléchargements sont quand même envoyés.");
     gcErreur = true; return null;
   }
+  if (r.status === 404) return null;                          // aucune visite sur la période
   if (!r.ok) { console.log(`GoatCounter ${chemin} : HTTP ${r.status} ${await r.text()}`); return null; }
   return r.json();
 }
