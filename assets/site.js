@@ -13,7 +13,8 @@
   window.ICO = ICO;
   window.RESEAUX = { youtube: 'https://www.youtube.com/@myblackwhite.officiel', tiktok: 'https://www.tiktok.com/@myblackwhite.officiel', discord: 'https://discord.gg/JAg7dEp3c', github: 'https://github.com/scalariapp-byte' };
   const R = window.RESEAUX;
-  const LANGUES = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['nl', 'Nederlands'], ['ar', 'العربية']];
+  const LANGUES = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['nl', 'Nederlands'], ['ar', 'العربية'], ['zh-CN', '中文 (简体)'], ['zh-TW', '中文 (繁體)'], ['ja', '日本語'], ['ko', '한국어'], ['hi', 'हिन्दी'], ['bn', 'বাংলা'], ['ur', 'اردو'], ['ru', 'Русский'], ['uk', 'Українська'], ['pl', 'Polski'], ['cs', 'Čeština'], ['sk', 'Slovenčina'], ['ro', 'Română'], ['hu', 'Magyar'], ['bg', 'Български'], ['el', 'Ελληνικά'], ['tr', 'Türkçe'], ['sv', 'Svenska'], ['no', 'Norsk'], ['da', 'Dansk'], ['fi', 'Suomi'], ['et', 'Eesti'], ['lv', 'Latviešu'], ['lt', 'Lietuvių'], ['hr', 'Hrvatski'], ['sr', 'Српски'], ['sl', 'Slovenščina'], ['sq', 'Shqip'], ['ca', 'Català'], ['eu', 'Euskara'], ['gl', 'Galego'], ['ga', 'Gaeilge'], ['he', 'עברית'], ['fa', 'فارسی'], ['id', 'Bahasa Indonesia'], ['ms', 'Bahasa Melayu'], ['vi', 'Tiếng Việt'], ['th', 'ไทย'], ['tl', 'Filipino'], ['sw', 'Kiswahili'], ['am', 'አማርኛ'], ['yo', 'Yorùbá'], ['ha', 'Hausa'], ['wo', 'Wolof'], ['mg', 'Malagasy'], ['ln', 'Lingála'], ['ht', 'Kreyòl ayisyen'], ['ta', 'தமிழ்'], ['te', 'తెలుగు'], ['pa', 'ਪੰਜਾਬੀ'], ['kk', 'Қазақ'], ['uz', "O'zbek"], ['hy', 'Հայերեն'], ['ka', 'ქართული'], ['az', 'Azərbaycan']];
+  const LANGUES_FR = {"fr": "français", "en": "anglais", "es": "espagnol", "de": "allemand", "it": "italien", "pt": "portugais", "nl": "néerlandais hollandais", "ar": "arabe", "zh-CN": "chinois simplifié", "zh-TW": "chinois traditionnel", "ja": "japonais", "ko": "coréen", "hi": "hindi", "bn": "bengali", "ur": "ourdou", "ru": "russe", "uk": "ukrainien", "pl": "polonais", "cs": "tchèque", "sk": "slovaque", "ro": "roumain", "hu": "hongrois", "bg": "bulgare", "el": "grec", "tr": "turc", "sv": "suédois", "no": "norvégien", "da": "danois", "fi": "finnois", "et": "estonien", "lv": "letton", "lt": "lituanien", "hr": "croate", "sr": "serbe", "sl": "slovène", "sq": "albanais", "ca": "catalan", "eu": "basque", "gl": "galicien", "ga": "irlandais", "he": "hébreu", "fa": "persan farsi", "id": "indonésien", "ms": "malais", "vi": "vietnamien", "th": "thaï", "tl": "philippin tagalog", "sw": "swahili", "am": "amharique", "yo": "yoruba", "ha": "haoussa", "wo": "wolof", "mg": "malgache", "ln": "lingala", "ht": "créole haïtien", "ta": "tamoul", "te": "télougou", "pa": "pendjabi", "kk": "kazakh", "uz": "ouzbek", "hy": "arménien", "ka": "géorgien", "az": "azéri azerbaïdjanais"};
   const LANGUE = (document.cookie.match(/googtrans=\/fr\/([\w-]+)/) || [])[1] || 'fr';
   const PAGES = [['index.html', 'Accueil', 'accueil'], ['applis.html?t=android', 'Android', 'android'], ['applis.html?t=windows', 'PC', 'windows'], ['applis.html?t=web', 'Web', 'web'], ['kalvessor.html', 'Kalvessor', 'kalvessor'], ['videos.html', 'Vidéos', 'videos'], ['tutos.html', 'Tutos', 'tutos'], ['skills.html', 'Skills', 'skills'], ['stats.html', 'Stats', 'stats'], ['demo/', 'Essayer Assistant IA', 'demo']];
   const racine = document.body.dataset.racine || '';
@@ -23,8 +24,8 @@
     <a class="marque notranslate" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>
     <nav class="liens">${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}"${p[2] === ici ? ' class="ici"' : ''}>${p[1]}</a>`).join('')}</nav>
     <button class="chercher" type="button" aria-label="Rechercher">${ICO.loupe}<span>Rechercher…</span><kbd>Ctrl K</kbd></button>
-    <div class="langue notranslate"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Langue du site">${LANGUE.toUpperCase()}</button>
-      <div class="langues" role="menu">${LANGUES.map(([c, n]) => `<a href="#" role="menuitem" data-l="${c}"${c === LANGUE ? ' class="ici"' : ''}><b>${c.toUpperCase()}</b>${n}</a>`).join('')}</div></div>
+    <div class="langue notranslate"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Langue du site">${LANGUE.split('-')[0].toUpperCase()}</button>
+      <div class="langues" role="menu"><input class="lg-filtre" placeholder="Chercher une langue…" aria-label="Chercher une langue">${LANGUES.map(([c, n]) => `<a href="#" role="menuitem" data-l="${c}" data-n="${n.toLowerCase()} ${LANGUES_FR[c] || ''} ${c.toLowerCase()}"${c === LANGUE ? ' class="ici"' : ''}><b>${c.split('-')[0].toUpperCase()}</b>${n}</a>`).join('')}</div></div>
     <a class="bobine-btn" href="${racine}index.html#bobine" aria-label="Choisir une page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="12" cy="17.4" r="2.2"/><circle cx="6.6" cy="12" r="2.2"/><circle cx="17.4" cy="12" r="2.2"/></svg></a>
   </div></header>`);
   const reseauxDejaLa = !!document.getElementById('res');
@@ -41,6 +42,9 @@
   const lg = ent.querySelector('.langue'), lgBtn = lg.querySelector('button');
   const ouvreLg = o => { lg.classList.toggle('ouvert', o); lgBtn.setAttribute('aria-expanded', o); };
   lgBtn.onclick = e => { e.stopPropagation(); ouvreLg(!lg.classList.contains('ouvert')); };
+  const filtre = lg.querySelector('.lg-filtre'), sansAcc = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  filtre.onclick = e => e.stopPropagation();
+  filtre.oninput = () => { const q = sansAcc(filtre.value.trim()); lg.querySelectorAll('[data-l]').forEach(a => a.hidden = q && !sansAcc(a.dataset.n).includes(q)); };
   addEventListener('click', e => { if (!lg.contains(e.target)) ouvreLg(false); });
   lg.querySelectorAll('[data-l]').forEach(a => a.onclick = e => {
     e.preventDefault(); e.stopPropagation();

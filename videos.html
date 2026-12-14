@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vidéos MyBlackWhite · présentations et tutos</title><link rel="icon" href="favicon.ico"><link rel="apple-touch-icon" href="assets/logo-180.png"><meta name="theme-color" content="#08080a">
-<link rel="stylesheet" href="assets/style.css?v=7ee1b5c1"><!--seo-->
+<link rel="stylesheet" href="assets/style.css?v=4d7c89bb"><!--seo-->
 <meta name="description" content="Les vidéos YouTube et TikTok de MyBlackWhite : présentations des applis et tutos pas à pas."><link rel="canonical" href="https://scalariapp-byte.github.io/videos.html">
 <meta property="og:type" content="website"><meta property="og:site_name" content="MyBlackWhite"><meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Vidéos MyBlackWhite · présentations et tutos"><meta property="og:description" content="Les vidéos YouTube et TikTok de MyBlackWhite : présentations des applis et tutos pas à pas."><meta property="og:url" content="https://scalariapp-byte.github.io/videos.html"><meta property="og:image" content="https://scalariapp-byte.github.io/assets/og/site.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -17,7 +17,7 @@
   <div class="reseaux" id="res" style="margin-bottom:50px"></div>
   <div class="videos" id="vids"></div>
 </div></section>
-<script src="assets/apps.js?v=8a5101a4"></script><script src="assets/site.js?v=71965aca"></script>
+<script src="assets/apps.js?v=8a5101a4"></script><script src="assets/site.js?v=173463f1"></script>
 <script>
 const R = RESEAUX;
 document.getElementById('res').innerHTML = [['YouTube', "S'abonner à la chaîne", R.youtube, '#ff0033', ICO.yt], ['TikTok', 'Suivre sur TikTok', R.tiktok, '#111', ICO.tt]].map((r, i) => `<a class="reseau apparait" data-d="${i * 80}" href="${r[2]}"><i style="background:${r[3]};${r[3] === '#111' ? 'border:1px solid #ffffff30' : ''}">${r[4]}</i><div><b>${r[0]}</b><small>${r[1]}</small></div></a>`).join('');
