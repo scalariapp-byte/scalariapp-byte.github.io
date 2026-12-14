@@ -66,6 +66,7 @@ document.getElementById('res').innerHTML = [['YouTube', 'S\'abonner', R.youtube,
 <script src="assets/discord.js" defer></script>
 <script>/* Bobi change d'humeur selon l'heure */
 (() => { const h = new Date().getHours(), b = document.getElementById('bobi');
-  const [c, t] = h >= 22 || h < 5 ? ['minuit', 'Zzz…'] : h < 11 ? ['matin', 'Pas réveillé…'] : h < 15 ? ['midi', 'En route !'] : h < 18 ? ['gouter', "C'est l'heure du goûter !"] : ['soir', 'Bonne soirée'];
+  const [c, t] = h >= 22 || h < 5 ? ['minuit', 'Zzz…'] : h < 11 ? ['matin', 'Pas réveillé…'] : h < 15 ? ['midi', 'En route !'] : h < 18 ? ['gouter', "C'est l'heure du goûter !"] : ['soir', 'Bonne soirée ♪'];
   if (b) { b.classList.add(c); b.querySelector('.bulle').textContent = t; } })();</script>
+<script type="module" src="assets/bobi3d.js"></script>
 </body></html>
