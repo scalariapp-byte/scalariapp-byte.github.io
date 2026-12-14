@@ -601,3 +601,7 @@ html,body{overflow-x:clip}
 .reseau i svg{width:20px;height:20px;fill:var(--encre)}
 .reseau:hover i{background:var(--rouge)!important}.reseau:hover i svg{fill:#fff}
 .reseau b{font-size:14px}.reseau small{display:none}
+
+/* Mascotte Bobi */
+.mascotte{float:right;width:clamp(72px,14vw,110px);height:auto;margin:-6px 0 0 12px;transform:rotate(8deg);transition:transform .4s}
+.mascotte:hover{transform:rotate(-8deg) scale(1.05)}
