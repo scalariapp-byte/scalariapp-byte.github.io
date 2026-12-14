@@ -14,13 +14,18 @@ const OWNER = 'scalariapp-byte';
 const propre = v => (v || '').trim().replace(/^["'<]+|["'>]+$/g, '').trim();
 const { GITHUB_TOKEN, STATE_FILE = 'state.json' } = process.env;
 const GOATCOUNTER_TOKEN = propre(process.env.GOATCOUNTER_TOKEN);
-const DISCORD_WEBHOOK = propre(process.env.DISCORD_WEBHOOK).replace(/\?.*$/, '').replace(/\/+$/, '');
+const webhook = nom => propre(process.env[nom]).replace(/\?.*$/, '').replace(/\/+$/, '');
+const DISCORD_WEBHOOK = webhook('DISCORD_WEBHOOK');
+// Salon du tableau de bord (facultatif) : sinon, même salon que les messages d'activité.
+const TABLEAU_WEBHOOK = webhook('DISCORD_WEBHOOK_TABLEAU') || DISCORD_WEBHOOK;
 if (!DISCORD_WEBHOOK) { console.log('Secret DISCORD_WEBHOOK absent : rien à faire.'); process.exit(0); }
-if (!/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(DISCORD_WEBHOOK) && !process.env.GC_URL) {
-  console.log(`::error::Le secret DISCORD_WEBHOOK n'est pas une URL de webhook Discord (${DISCORD_WEBHOOK.length} caractères, ${DISCORD_WEBHOOK.startsWith("http") ? "c'est une adresse web, mais pas celle d'un webhook" : "ce n'est pas une adresse web"}). ` +
-    "Il doit commencer par https://discord.com/api/webhooks/ : Paramètres du serveur → Intégrations → Webhooks → Copier l'URL du webhook.");
-  process.exit(1);
-}
+for (const [nom, v] of [['DISCORD_WEBHOOK', DISCORD_WEBHOOK], ['DISCORD_WEBHOOK_TABLEAU', TABLEAU_WEBHOOK]])
+  if (!/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(v) && !process.env.GC_URL) {
+    console.log(`::error::Le secret ${nom} n'est pas une URL de webhook Discord (${v.length} caractères, ${v.startsWith("http") ? "c'est une adresse web, mais pas celle d'un webhook" : "ce n'est pas une adresse web"}). ` +
+      "Il doit commencer par https://discord.com/api/webhooks/ : Modifier le salon → Intégrations → Webhooks → Copier l'URL du webhook.");
+    process.exit(1);
+  }
+const idHook = u => u.match(/webhooks\/(\d+)/)?.[1] || u;
 let gcErreur = false;
 
 const state = (() => { try { return JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { return {}; } })();
@@ -73,8 +78,8 @@ async function telechargements(repo) {
   return n;
 }
 
-async function discord(corps, id, image) {
-  const url = id ? `${DISCORD_WEBHOOK}/messages/${id}` : `${DISCORD_WEBHOOK}?wait=true`;
+async function discord(corps, id, image, hook = DISCORD_WEBHOOK) {
+  const url = id ? `${hook}/messages/${id}` : `${hook}?wait=true`;
   const json = { allowed_mentions: { parse: [] }, ...corps, ...(image && { attachments: [{ id: 0, filename: 'tableau.png' }] }) };
   let body = JSON.stringify(json), headers = { 'Content-Type': 'application/json' };
   if (image) {                                                    // image jointe : envoi en multipart
@@ -83,7 +88,7 @@ async function discord(corps, id, image) {
     body.append('files[0]', new Blob([image], { type: 'image/png' }), 'tableau.png');
   }
   const r = await fetch(url, { method: id ? 'PATCH' : 'POST', headers, body });
-  if (id && r.status === 404) return discord(corps, null, image); // message supprimé : on en recrée un
+  if (id && r.status === 404) return discord(corps, null, image, hook); // message supprimé : on en recrée un
   if (!r.ok) throw new Error(`Discord HTTP ${r.status} ${await r.text()}`);
   return (await r.json()).id;
 }
@@ -165,11 +170,21 @@ const donnees = {
 const image = rendre(tableauHTML(donnees));
 const resume = ok ? `👀 **${nb(v24 ?? 0)}** visiteurs en 24 h · **${nb(v7 ?? 0)}** en 7 jours · ⬇️ **${nb(totalDl)}** téléchargements${dlAuj ? ` (+${dlAuj} aujourd'hui)` : ''}`
   : `⚠️ ${gcErreur ? 'Clé GoatCounter refusée : vérifie le secret GOATCOUNTER_TOKEN.' : 'Ajoute le secret GOATCOUNTER_TOKEN pour voir les visites.'} · ⬇️ **${nb(totalDl)}** téléchargements`;
-const embed = { title: '📊 Tableau de bord MyBlackWhite', url: SITE, color: 0xe0262b, description: resume,
-  footer: { text: 'Mis à jour toutes les 30 min · statistiques anonymes' }, timestamp: iso(now) };
-if (image) embed.image = { url: 'attachment://tableau.png' };
-else embed.fields = [{ name: '⬇️ Téléchargements', value: liste(donnees.applis, a => `**${nb(a.n)}** · ${a.nom}`).slice(0, 1024) }];
-state.tableau = await discord({ embeds: [embed] }, state.tableau, image);
+// Changement de salon : on efface l'ancien tableau et on en publie un nouveau dans le bon salon.
+const hookAvant = state.tableauHook || idHook(DISCORD_WEBHOOK);
+if (state.tableau && hookAvant !== idHook(TABLEAU_WEBHOOK)) {
+  const ancien = [DISCORD_WEBHOOK, TABLEAU_WEBHOOK].find(u => idHook(u) === hookAvant);
+  if (ancien) await fetch(`${ancien}/messages/${state.tableau}`, { method: 'DELETE' }).catch(() => {});
+  delete state.tableau;
+}
+// Avec l'image : envoyée seule, sans cadre, pour qu'elle prenne toute la largeur de l'écran.
+let corps;
+if (image) corps = { content: `📊 **Tableau de bord MyBlackWhite** · mis à jour toutes les 30 min\n${resume}`, embeds: [] };
+else corps = { content: '', embeds: [{ title: '📊 Tableau de bord MyBlackWhite', url: SITE, color: 0xe0262b, description: resume,
+  fields: [{ name: '⬇️ Téléchargements', value: liste(donnees.applis, a => `**${nb(a.n)}** · ${a.nom}`).slice(0, 1024) }],
+  footer: { text: 'Mis à jour toutes les 30 min · statistiques anonymes' }, timestamp: iso(now) }] };
+state.tableau = await discord(corps, state.tableau, image, TABLEAU_WEBHOOK);
+state.tableauHook = idHook(TABLEAU_WEBHOOK);
 if (process.env.APERCU) writeFileSync(process.env.APERCU, image || '');
 
 writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
