@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 const racine = join(dirname(new URL(import.meta.url).pathname), '..');
-const fichiers = ['assets/style.css', 'assets/site.js', 'assets/apps.js'];
+const fichiers = ['assets/style.css', 'assets/site.js', 'assets/apps.js', 'assets/discord.js'];
 const v = Object.fromEntries(fichiers.map(f => [f, createHash('sha1').update(readFileSync(join(racine, f))).digest('hex').slice(0, 8)]));
 const pages = [...readdirSync(racine).filter(f => f.endsWith('.html')).map(f => join(racine, f)), ...readdirSync(join(racine, 'demo')).filter(f => f.endsWith('.html')).map(f => join(racine, 'demo', f))];
 let n = 0;

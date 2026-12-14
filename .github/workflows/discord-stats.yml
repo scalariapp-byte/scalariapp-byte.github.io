@@ -6,7 +6,7 @@ name: Tableau de bord Discord
 # DISCORD_WEBHOOK_ANNONCES (facultatif) : nouvelles versions et paliers de téléchargements.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "7,37 * * * *"   # toutes les 30 min, en évitant l'heure pile (encombrée chez GitHub)
   workflow_dispatch:
 
 permissions:
