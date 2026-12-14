@@ -26,8 +26,8 @@ addEventListener('load', () => {
     notifications: true,
     indicator: true,
     css: `
-      &:not(.open) .button { border: 2px solid #fff; box-shadow: 0 0 0 1px #000; filter: grayscale(1); transition: transform .2s }
-      &:not(.open) .button:hover { transform: scale(1.06) }
+      &:not(.open) .button { border: 1px solid #ffffff55; width: 48px; height: 48px; opacity: .85; filter: grayscale(1); transition: transform .2s }
+      &:not(.open) .button:hover { transform: scale(1.06); opacity: 1 }
       .button { border-radius: 50% }`
   });
   document.head.appendChild(s);
