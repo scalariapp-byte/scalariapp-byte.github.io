@@ -1,7 +1,11 @@
 // Tableau de bord Discord : visites (GoatCounter) et téléchargements (releases GitHub).
 // Lancé toutes les 30 min par .github/workflows/discord-stats.yml.
 // Anonyme : seulement des totaux par page, aucune adresse IP ni identifiant de visiteur.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { tableauHTML, LARGEUR, HAUTEUR } from './tableau.mjs';
 
 const GC = process.env.GC_URL || 'https://myblackwhite.goatcounter.com/api/v0';
 const SITE = 'https://scalariapp-byte.github.io';
@@ -42,7 +46,8 @@ async function gc(chemin, params = {}) {
 }
 const pages = async (debut, fin = now, limit = 100) =>
   ((await gc('/stats/hits', { start: iso(debut), end: iso(fin), limit }))?.hits || []).filter(h => !h.event);
-const total = async debut => (await gc('/stats/total', { start: iso(debut), end: iso(now) }))?.total ?? null;
+const totalP = (debut, fin = now) => gc('/stats/total', { start: iso(debut), end: iso(fin) });
+const total = async (debut, fin = now) => (await totalP(debut, fin))?.total ?? null;
 const top = async (quoi, debut, limit = 5) => (await gc(`/stats/${quoi}`, { start: iso(debut), end: iso(now), limit }))?.stats || [];
 
 // Applis téléchargeables : lues dans assets/apps.js
@@ -68,12 +73,32 @@ async function telechargements(repo) {
   return n;
 }
 
-async function discord(corps, id) {
+async function discord(corps, id, image) {
   const url = id ? `${DISCORD_WEBHOOK}/messages/${id}` : `${DISCORD_WEBHOOK}?wait=true`;
-  const r = await fetch(url, { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ allowed_mentions: { parse: [] }, ...corps }) });
-  if (id && r.status === 404) return discord(corps);            // message supprimé : on en recrée un
+  const json = { allowed_mentions: { parse: [] }, ...corps, ...(image && { attachments: [{ id: 0, filename: 'tableau.png' }] }) };
+  let body = JSON.stringify(json), headers = { 'Content-Type': 'application/json' };
+  if (image) {                                                    // image jointe : envoi en multipart
+    body = new FormData(); headers = {};
+    body.append('payload_json', JSON.stringify(json));
+    body.append('files[0]', new Blob([image], { type: 'image/png' }), 'tableau.png');
+  }
+  const r = await fetch(url, { method: id ? 'PATCH' : 'POST', headers, body });
+  if (id && r.status === 404) return discord(corps, null, image); // message supprimé : on en recrée un
   if (!r.ok) throw new Error(`Discord HTTP ${r.status} ${await r.text()}`);
   return (await r.json()).id;
+}
+
+// HTML → PNG avec Chrome sans interface (déjà installé sur les machines GitHub Actions).
+function rendre(html) {
+  const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(c => c && existsSync(c));
+  if (!chrome) { console.log('::warning::Chrome introuvable : tableau envoyé en texte.'); return null; }
+  const f = join(tmpdir(), 'tableau.html'), png = join(tmpdir(), 'tableau.png');
+  writeFileSync(f, html);
+  try {
+    execFileSync(chrome, ['--headless=new', '--no-sandbox', '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=2',
+      `--window-size=${LARGEUR},${HAUTEUR}`, '--virtual-time-budget=4000', `--screenshot=${png}`, `file://${f}`], { stdio: 'pipe', timeout: 60000 });
+    return readFileSync(png);
+  } catch (e) { console.log('::warning::Rendu de l\'image impossible : ' + String(e.stderr || e.message).slice(0, 300)); return null; }
 }
 
 const lien = p => `[${p.path === '/' ? 'Accueil' : (p.title || p.path).slice(0, 60)}](${SITE}${p.path})`;
@@ -106,22 +131,46 @@ if (!premierPassage && (nouvelles.length || nouveauxDl.length)) {
   await discord({ embeds: [{ title: 'Nouvelle activité sur le site', color: 0xe0262b, fields, timestamp: iso(now) }] });
 }
 
-// 2. Tableau de bord (un seul message, mis à jour à chaque passage)
-const [t1, t7, t30, top7, refs, pays, sys] = await Promise.all([
-  total(ilYa(1)), total(ilYa(7)), total(ilYa(30)), pages(ilYa(7), now, 5), top('toprefs', ilYa(7)), top('locations', ilYa(7)), top('systems', ilYa(7), 4)]);
+// 2. Tableau de bord : une image, dans un seul message mis à jour à chaque passage
+const paris = d => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', dateStyle: 'medium', timeStyle: 'short' }).format(d);
+const partsParis = d => Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(d).map(p => [p.type, p.value]));
+const minuitUTC = j => { const x = new Date(now.getTime() - j * 864e5); x.setUTCHours(0, 0, 0, 0); return x; };
+const ok = GOATCOUNTER_TOKEN && !gcErreur;
+const [s30, v24p, v7p, v30p, top7, refs, pays, sys] = ok ? await Promise.all([
+  totalP(minuitUTC(29)), total(ilYa(2), ilYa(1)), total(ilYa(14), ilYa(7)), total(ilYa(60), ilYa(30)),
+  pages(ilYa(7), now, 5), top('toprefs', ilYa(7)), top('locations', ilYa(7)), top('systems', ilYa(7), 4)]) : [];
+const [v24, v7, v30] = ok ? await Promise.all([total(ilYa(1)), total(ilYa(7)), total(ilYa(30))]) : [];
+const statsJour = s30?.stats || [];
+const parJour = Object.fromEntries(statsJour.map(x => [x.day, x.daily]));
+const jours = Array.from({ length: 30 }, (_, i) => { const day = iso(minuitUTC(29 - i)).slice(0, 10); return { day, n: parJour[day] || 0 }; });
+// Heures d'aujourd'hui, à l'heure de Paris (GoatCounter compte en UTC)
+const pNow = partsParis(now), jourParis = `${pNow.year}-${pNow.month}-${pNow.day}`, heures = Array(24).fill(0);
+for (const x of statsJour.slice(-2)) (x.hourly || []).forEach((n, h) => {
+  const p = partsParis(new Date(`${x.day}T${String(h).padStart(2, '0')}:00:00Z`));
+  if (`${p.year}-${p.month}-${p.day}` === jourParis) heures[+p.hour] += n;
+});
 const totalDl = Object.values(dl).reduce((s, n) => s + n, 0);
-const parAppli = apps.filter(a => dl[a.repo] != null).sort((a, b) => dl[b.repo] - dl[a.repo])
-  .map(a => { const j = dl[a.repo] - (state.dlJour?.[a.repo] ?? dl[a.repo]); return `**${nb(dl[a.repo])}** · ${a.nom}${j > 0 ? ` (+${j} aujourd'hui)` : ''}`; });
-const fields = GOATCOUNTER_TOKEN && !gcErreur ? [
-  { name: '👀 Visiteurs', value: `24 h : **${nb(t1 ?? 0)}** · 7 jours : **${nb(t7 ?? 0)}** · 30 jours : **${nb(t30 ?? 0)}**` },
-  { name: '📄 Pages les plus vues (7 j)', value: liste(top7, p => `**${nb(p.count)}** · ${lien(p)}`), inline: false },
-  { name: '🔗 Venus de (7 j)', value: liste(refs, r => `**${nb(r.count)}** · ${r.name || 'Accès direct'}`), inline: true },
-  { name: '🌍 Pays (7 j)', value: liste(pays, r => `**${nb(r.count)}** · ${r.name || 'Inconnu'}`), inline: true },
-  { name: '📱 Systèmes (7 j)', value: liste(sys, r => `**${nb(r.count)}** · ${r.name || 'Inconnu'}`), inline: true },
-] : [{ name: '👀 Visites', value: gcErreur ? '⚠️ Clé GoatCounter refusée : vérifie le secret GOATCOUNTER_TOKEN.' : 'Ajoute le secret GOATCOUNTER_TOKEN pour voir les visites.' }];
-fields.push({ name: `⬇️ Téléchargements (total : ${nb(totalDl)})`, value: liste(parAppli, x => x).slice(0, 1024) });
-state.tableau = await discord({ embeds: [{ title: '📊 Tableau de bord MyBlackWhite', url: SITE, color: 0x0b0b0a, fields,
-  footer: { text: 'Mis à jour toutes les 30 min · statistiques anonymes' }, timestamp: iso(now) }] }, state.tableau);
+const dlAuj = apps.reduce((s, a) => s + Math.max(0, (dl[a.repo] ?? 0) - (state.dlJour?.[a.repo] ?? dl[a.repo] ?? 0)), 0);
+const nomPage = p => p.path === '/' ? 'Accueil' : ((p.title || '').split(/\s+[·|–]\s+/)[0].replace(/MyBlackWhite/i, '').trim() || p.path);
+const donnees = {
+  maj: paris(now),
+  kpi: { v24, v24p, v7, v7p, v30, v30p, dl: totalDl, dlJour: dlAuj },
+  jours, heures, heureCourante: +pNow.hour,
+  applis: apps.filter(a => dl[a.repo] != null).map(a => ({ nom: a.nom, n: dl[a.repo], jour: dl[a.repo] - (state.dlJour?.[a.repo] ?? dl[a.repo]) })).sort((a, b) => b.n - a.n),
+  pages: (top7 || []).map(p => ({ nom: nomPage(p), n: p.count })),
+  refs: (refs || []).map(r => ({ nom: r.name || 'Accès direct', n: r.count })),
+  pays: (pays || []).map(r => ({ nom: r.name || 'Inconnu', n: r.count })),
+  systemes: (sys || []).map(r => ({ nom: r.name || 'Inconnu', n: r.count })),
+};
+const image = rendre(tableauHTML(donnees));
+const resume = ok ? `👀 **${nb(v24 ?? 0)}** visiteurs en 24 h · **${nb(v7 ?? 0)}** en 7 jours · ⬇️ **${nb(totalDl)}** téléchargements${dlAuj ? ` (+${dlAuj} aujourd'hui)` : ''}`
+  : `⚠️ ${gcErreur ? 'Clé GoatCounter refusée : vérifie le secret GOATCOUNTER_TOKEN.' : 'Ajoute le secret GOATCOUNTER_TOKEN pour voir les visites.'} · ⬇️ **${nb(totalDl)}** téléchargements`;
+const embed = { title: '📊 Tableau de bord MyBlackWhite', url: SITE, color: 0xe0262b, description: resume,
+  footer: { text: 'Mis à jour toutes les 30 min · statistiques anonymes' }, timestamp: iso(now) };
+if (image) embed.image = { url: 'attachment://tableau.png' };
+else embed.fields = [{ name: '⬇️ Téléchargements', value: liste(donnees.applis, a => `**${nb(a.n)}** · ${a.nom}`).slice(0, 1024) }];
+state.tableau = await discord({ embeds: [embed] }, state.tableau, image);
+if (process.env.APERCU) writeFileSync(process.env.APERCU, image || '');
 
 writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
 console.log(`OK : ${nouvelles.length} page(s) visitée(s), ${nouveauxDl.length} appli(s) téléchargée(s).`);
