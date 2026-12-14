@@ -580,3 +580,14 @@ html,body{overflow-x:clip}
 
 /* Compteur Discord sur le bouton "Rejoindre le Discord" */
 .dc-on { font-size: .8em; opacity: .75; margin-left: .4em; white-space: nowrap }
+
+/* Bobine de l'accueil : tout visible sans défiler sur téléphone */
+@media(max-width:700px){
+  .bobine{display:grid;grid-template-columns:1fr 1fr;column-gap:8px;padding:4px 30px}
+  .bobine a,.bobine a+a{grid-template-columns:1fr;align-content:start;gap:2px;margin:4px 0;padding:10px 12px}
+  .bobine a:last-child:nth-child(odd){grid-column:span 2}
+  .bobine .f{display:none}
+  .bobine .n{font-size:10px}
+  .bobine b{font-size:22px}
+  .bobine small{font-size:11px;margin-top:2px;line-height:1.25}
+}
