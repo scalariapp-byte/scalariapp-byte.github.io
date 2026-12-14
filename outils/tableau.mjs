@@ -3,7 +3,8 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
-export const LARGEUR = 1400, HAUTEUR = 1120;
+// Format vertical pensé pour le téléphone : l'image remplit la largeur de l'écran dans Discord.
+export const LARGEUR = 1080, HAUTEUR = 1920;
 const FOND = '#0b0b0a', CARTE = '#151514', PAPIER = '#ecebe7', GRIS = '#9b9a95', TRAIT = '#2a2a28', ROUGE = '#e0262b';
 
 const nb = n => (n ?? 0).toLocaleString('fr-FR');
@@ -21,28 +22,29 @@ function evolution(act, prec) {
 // Colonnes verticales : 4 px arrondis en haut, carrées à la base, épaisseur ≤ 24 px.
 function colonnes(valeurs, { l, h, etiquettes = [], accent = -1, moyenne = false }) {
   const max = Math.max(1, ...valeurs), pas = l / valeurs.length, ep = Math.min(24, pas - 3);
-  const y = v => h - (v / max) * (h - 18);
+  const y = v => h - (v / max) * (h - 24);
   let s = `<line x1="0" x2="${l}" y1="${h}" y2="${h}" stroke="${TRAIT}"/>`;
   valeurs.forEach((v, i) => {
     const x = i * pas + (pas - ep) / 2, top = y(v), hh = h - top;
     if (hh > 0) s += `<path d="M${x},${h}V${top + Math.min(4, hh)}q0,-${Math.min(4, hh)} ${Math.min(4, ep / 2)},-${Math.min(4, hh)}h${ep - 2 * Math.min(4, ep / 2)}q${Math.min(4, ep / 2)},0 ${Math.min(4, ep / 2)},${Math.min(4, hh)}V${h}Z" fill="${i === accent ? ROUGE : PAPIER}" opacity="${i === accent ? 1 : .82}"/>`;
-    if (etiquettes[i]) s += `<text x="${x + ep / 2}" y="${h + 16}" class="ax" text-anchor="middle">${etiquettes[i]}</text>`;
+    if (etiquettes[i]) { const bord = i === 0 ? ['start', x] : i === valeurs.length - 1 ? ['end', x + ep] : ['middle', x + ep / 2];
+      s += `<text x="${bord[1]}" y="${h + 20}" class="ax" text-anchor="${bord[0]}">${etiquettes[i]}</text>`; }
   });
   if (moyenne && valeurs.length) {
     const m = valeurs.reduce((a, b) => a + b, 0) / valeurs.length, ym = y(m);
     s += `<line x1="0" x2="${l}" y1="${ym}" y2="${ym}" stroke="${GRIS}" stroke-width="1.5" stroke-dasharray="6 4"/>
-      <text x="4" y="${ym - 7}" class="ax halo">moyenne ${nb(Math.round(m))}</text>`;
+      <text x="4" y="${ym - 9}" class="ax halo">moyenne ${nb(Math.round(m))}</text>`;
   }
   const iMax = valeurs.indexOf(Math.max(...valeurs));
-  if (valeurs[iMax] > 0) s += `<text x="${iMax * pas + pas / 2}" y="${y(valeurs[iMax]) - 6}" class="val" text-anchor="middle">${nb(valeurs[iMax])}</text>`;
-  return `<svg width="${l}" height="${h + 22}" viewBox="0 0 ${l} ${h + 22}">${s}</svg>`;
+  if (valeurs[iMax] > 0) s += `<text x="${iMax * pas + pas / 2}" y="${y(valeurs[iMax]) - 8}" class="val" text-anchor="middle">${nb(valeurs[iMax])}</text>`;
+  return `<svg width="${l}" height="${h + 28}" viewBox="0 0 ${l} ${h + 28}">${s}</svg>`;
 }
 
 // Classement : nom, valeur, barre fine proportionnelle.
 function classement(items, n = 6, extra = () => '') {
   if (!items.length) return `<p class="vide">Pas encore de données</p>`;
   const max = Math.max(1, ...items.map(x => x.n));
-  return `<ol class="rang">${items.slice(0, n).map(x => `<li><div class="lg"><span>${esc(court(x.nom, 30))}</span><b>${nb(x.n)}${extra(x)}</b></div>
+  return `<ol class="rang">${items.slice(0, n).map(x => `<li><div class="lg"><span>${esc(court(x.nom, 22))}</span><b>${nb(x.n)}${extra(x)}</b></div>
     <i style="width:${Math.max(2, x.n / max * 100)}%"></i></li>`).join('')}</ol>`;
 }
 
@@ -59,59 +61,59 @@ export function tableauHTML(d) {
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url("${racine}/archivo-latin.woff2") format("woff2")}
 @font-face{font-family:Marker;src:url("${racine}/permanent-marker-400-latin.woff2") format("woff2")}
 *{box-sizing:border-box;margin:0}
-body{width:${LARGEUR}px;height:${HAUTEUR}px;background:${FOND};color:${PAPIER};font:15px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;position:relative}
-.perfo{display:flex;justify-content:space-between;padding:0 14px;height:12px;margin:14px 0}
+body{width:${LARGEUR}px;height:${HAUTEUR}px;background:${FOND};color:${PAPIER};font:20px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;position:relative}
+.perfo{display:flex;justify-content:space-between;padding:0 12px;height:12px;margin:14px 0}
 .perfo span{width:14px;height:10px;border-radius:2px;background:${PAPIER};opacity:.9}
-.page{padding:0 40px}
-header{display:flex;align-items:flex-end;justify-content:space-between;margin:10px 0 22px}
-h1{font-stretch:62%;font-weight:900;font-size:58px;line-height:.9;text-transform:uppercase;letter-spacing:-.01em}
-h1 small{display:block;font-size:15px;font-stretch:75%;font-weight:700;letter-spacing:.2em;color:${ROUGE};margin-bottom:8px}
-.maj{text-align:right;color:${GRIS};font-stretch:75%;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
-.maj b{display:block;color:${PAPIER};font-size:22px;letter-spacing:.04em}
-.direct{font-family:Marker;color:${ROUGE};font-size:24px;transform:rotate(-6deg);display:inline-block;margin-right:18px;letter-spacing:0;text-transform:none}
-.grille{display:grid;gap:16px}
-.carte{background:${CARTE};border-radius:3px;padding:18px 20px;position:relative}
-.num{font-stretch:75%;font-weight:700;font-size:12px;letter-spacing:.16em;color:${ROUGE}}
-h3{font-stretch:62%;font-weight:900;font-size:22px;text-transform:uppercase;margin:4px 0 10px;letter-spacing:.01em}
-h3 em{font-style:normal;color:${GRIS};font-size:15px;font-stretch:75%;font-weight:700;letter-spacing:.08em}
-.kpi .gros{font-stretch:62%;font-weight:900;font-size:64px;line-height:1}
-.kpi .sous{color:${GRIS};font-size:14px;margin-top:8px;font-weight:600}
-.evo{color:${PAPIER};margin-right:8px}
-.ax{fill:${GRIS};font:600 11px Archivo,sans-serif}
-.halo{paint-order:stroke;stroke:${CARTE};stroke-width:5px;stroke-linejoin:round;fill:${PAPIER}}
-.val{fill:${PAPIER};font:800 13px Archivo,sans-serif}
-.rang{list-style:none;padding:0;display:grid;gap:9px}
-.rang .lg{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:4px}
+.page{padding:0 32px}
+header{display:flex;align-items:flex-end;justify-content:space-between;margin:10px 0 20px}
+h1{font-stretch:62%;font-weight:900;font-size:84px;line-height:.86;text-transform:uppercase;letter-spacing:-.01em}
+h1 small{display:block;font-size:17px;font-stretch:75%;font-weight:700;letter-spacing:.2em;color:${ROUGE};margin-bottom:12px}
+.maj{text-align:right;color:${GRIS};font-stretch:75%;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:16px}
+.maj b{display:block;color:${PAPIER};font-size:28px;letter-spacing:.03em;margin-top:2px}
+.direct{font-family:Marker;color:${ROUGE};font-size:30px;transform:rotate(-6deg);display:block;margin-bottom:6px;letter-spacing:0;text-transform:none}
+.grille{display:grid;gap:14px;margin-top:14px}
+.carte{background:${CARTE};border-radius:3px;padding:18px 22px 20px;position:relative;min-width:0}
+.num{font-stretch:75%;font-weight:700;font-size:14px;letter-spacing:.16em;color:${ROUGE}}
+h3{font-stretch:62%;font-weight:900;font-size:30px;text-transform:uppercase;margin:2px 0 12px;letter-spacing:.01em;white-space:nowrap}
+h3 em{font-style:normal;color:${GRIS};font-size:18px;font-stretch:75%;font-weight:700;letter-spacing:.06em}
+.kpi .gros{font-stretch:62%;font-weight:900;font-size:96px;line-height:.9}
+.kpi .sous{color:${GRIS};font-size:18px;margin-top:8px;font-weight:600}
+.evo{color:${PAPIER};margin-right:8px;font-weight:800}
+.ax{fill:${GRIS};font:600 15px Archivo,sans-serif}
+.halo{paint-order:stroke;stroke:${CARTE};stroke-width:6px;stroke-linejoin:round;fill:${PAPIER}}
+.val{fill:${PAPIER};font:800 18px Archivo,sans-serif}
+.rang{list-style:none;padding:0;display:grid;gap:11px}
+.rang .lg{display:flex;justify-content:space-between;gap:10px;font-size:19px;margin-bottom:5px}
 .rang .lg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rang b{font-weight:800;white-space:nowrap}.rang b small{color:${ROUGE};font-weight:800;margin-left:6px}
-.rang i{display:block;height:6px;border-radius:0 3px 3px 0;background:${PAPIER};opacity:.82}
-.vide{color:${GRIS};font-size:14px}
-footer{position:absolute;left:40px;right:40px;bottom:44px;display:flex;justify-content:space-between;color:${GRIS};font-size:13px;font-weight:600}
-.demo{position:absolute;top:150px;right:60px;font-family:Marker;color:${ROUGE};font-size:46px;transform:rotate(-10deg);border:4px solid ${ROUGE};padding:2px 18px;border-radius:8px}
+.rang b{font-weight:800;white-space:nowrap}.rang b small{color:${ROUGE};font-weight:800;margin-left:6px;font-size:inherit}
+.rang i{display:block;height:7px;border-radius:0 3px 3px 0;background:${PAPIER};opacity:.82}
+.vide{color:${GRIS};font-size:18px}
+footer{display:flex;justify-content:space-between;gap:20px;color:${GRIS};font-size:16px;font-weight:600;margin-top:18px}
+.demo{position:absolute;top:300px;right:50px;font-family:Marker;color:${ROUGE};font-size:52px;transform:rotate(-10deg);border:4px solid ${ROUGE};padding:2px 18px;border-radius:8px;background:${FOND}}
 </style></head><body>
 ${perfo}
 <div class="page">
 <header><h1><small>MYBLACKWHITE ▸ MBW 400 NOIR</small>Tableau de bord</h1>
 <div class="maj"><span class="direct">en direct</span>Mis à jour<b>${esc(d.maj)}</b></div></header>
-<div class="grille" style="grid-template-columns:repeat(4,1fr)">
+<div class="grille" style="grid-template-columns:1fr 1fr">
 ${kpi('01A', 'Visiteurs · 24 h', d.kpi.v24, d.kpi.v24p, 'vs 24 h avant')}
 ${kpi('02A', 'Visiteurs · 7 jours', d.kpi.v7, d.kpi.v7p, 'vs 7 jours avant')}
 ${kpi('03A', 'Visiteurs · 30 jours', d.kpi.v30, d.kpi.v30p, 'vs 30 jours avant')}
 <div class="carte kpi"><span class="num">04A</span><h3>Téléchargements</h3><div class="gros">${nb(d.kpi.dl)}</div>
 <div class="sous"><span class="evo">${d.kpi.dlJour > 0 ? '▲ +' + nb(d.kpi.dlJour) : '= 0'}</span>aujourd'hui</div></div>
 </div>
-<div class="grille" style="grid-template-columns:2fr 1fr;margin-top:16px">
-<div class="carte"><span class="num">05A</span><h3>Visiteurs par jour <em>· 30 derniers jours</em></h3>${colonnes(jours, { l: 838, h: 250, etiquettes: etiqJours, accent: jours.length - 1, moyenne: true })}</div>
-<div class="carte"><span class="num">06A</span><h3>Téléchargements par appli <em>· total</em></h3>${classement(d.applis, 7, x => x.jour > 0 ? `<small>+${nb(x.jour)}</small>` : '')}</div>
+<div class="grille"><div class="carte"><span class="num">05A</span><h3>Visiteurs par jour <em>· 30 derniers jours</em></h3>${colonnes(jours, { l: 972, h: 220, etiquettes: etiqJours, accent: jours.length - 1, moyenne: true })}</div></div>
+<div class="grille" style="grid-template-columns:1fr 1fr">
+<div class="carte"><span class="num">06A</span><h3>Téléchargements <em>· par appli</em></h3>${classement(d.applis, 7, x => x.jour > 0 ? `<small>+${nb(x.jour)}</small>` : '')}</div>
+<div class="carte"><span class="num">07A</span><h3>Aujourd'hui <em>· par heure</em></h3>${colonnes(d.heures, { l: 456, h: 300, etiquettes: etiqHeures, accent: heureCour })}</div>
 </div>
-<div class="grille" style="grid-template-columns:1.25fr 1fr 1fr 1fr;margin-top:16px">
-<div class="carte"><span class="num">07A</span><h3>Aujourd'hui <em>· par heure</em></h3>${colonnes(d.heures, { l: 318, h: 190, etiquettes: etiqHeures, accent: heureCour })}</div>
-<div class="carte"><span class="num">08A</span><h3>Pages <em>· 7 j</em></h3>${classement(d.pages, 5)}</div>
-<div class="carte"><span class="num">09A</span><h3>Venus de <em>· 7 j</em></h3>${classement(d.refs, 5)}</div>
-<div class="carte"><span class="num">10A</span><h3>Pays <em>· 7 j</em></h3>${classement(d.pays, 5)}</div>
+<div class="grille" style="grid-template-columns:1fr 1fr 1fr">
+<div class="carte"><span class="num">08A</span><h3>Pages <em>· 7 j</em></h3>${classement(d.pages, 4)}</div>
+<div class="carte"><span class="num">09A</span><h3>Venus de <em>· 7 j</em></h3>${classement(d.refs, 4)}</div>
+<div class="carte"><span class="num">10A</span><h3>Pays <em>· 7 j</em></h3>${classement(d.pays, 4)}</div>
 </div>
+<footer><span>Systèmes (7 j) : ${d.systemes.length ? d.systemes.slice(0, 4).map(s => `${esc(s.nom)} ${nb(s.n)}`).join(' · ') : '—'}</span><span>statistiques anonymes · heure de Paris</span></footer>
 </div>
-<footer><span>Systèmes (7 j) : ${d.systemes.length ? d.systemes.slice(0, 4).map(s => `${esc(s.nom)} ${nb(s.n)}`).join(' · ') : '—'}</span><span>scalariapp-byte.github.io · statistiques anonymes · heure de Paris</span></footer>
 ${d.demo ? '<div class="demo">données de démo</div>' : ''}
 <div style="position:absolute;bottom:0;left:0;right:0">${perfo}</div>
 </body></html>`;
