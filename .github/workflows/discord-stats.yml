@@ -1,0 +1,41 @@
+name: Tableau de bord Discord
+
+# Toutes les 30 minutes : nouvelles visites et téléchargements envoyés sur Discord,
+# et mise à jour du message « Tableau de bord ». Secrets : DISCORD_WEBHOOK, GOATCOUNTER_TOKEN,
+# et DISCORD_WEBHOOK_TABLEAU (facultatif) pour publier le tableau dans un autre salon.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: discord-stats
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Lire l'état précédent
+        run: git fetch -q origin discord-stats && git show FETCH_HEAD:state.json > state.json || echo '{}' > state.json
+      - name: Envoyer sur Discord
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_WEBHOOK_TABLEAU: ${{ secrets.DISCORD_WEBHOOK_TABLEAU }}
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATE_FILE: state.json
+        run: node outils/discord-stats.mjs
+      - name: Garder l'état (branche discord-stats)
+        run: |
+          d=$(mktemp -d); cp state.json "$d/"; cd "$d"
+          git init -q -b discord-stats && git add state.json
+          git -c user.name="github-actions" -c user.email="actions@github.com" commit -qm "État du tableau de bord"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" discord-stats
