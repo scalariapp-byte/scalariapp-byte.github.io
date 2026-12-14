@@ -601,27 +601,3 @@ html,body{overflow-x:clip}
 .reseau i svg{width:20px;height:20px;fill:var(--encre)}
 .reseau:hover i{background:var(--rouge)!important}.reseau:hover i svg{fill:#fff}
 .reseau b{font-size:14px}.reseau small{display:none}
-
-/* Mascotte Bobi */
-.mascotte{float:right;width:clamp(72px,14vw,110px);height:auto;margin:-6px 0 0 12px;transform:rotate(8deg);transition:transform .4s}
-.mascotte:hover{transform:rotate(-8deg) scale(1.05)}
-
-/* Bobi : 5 humeurs selon l'heure (classe posée par index.html) */
-.mascotte{position:relative;width:clamp(90px,18vw,130px);transform:none}
-.mascotte:hover{transform:none}
-.mascotte img{display:block;width:100%;height:auto;transform-origin:50% 100%}
-.mascotte .bulle{position:absolute;right:70%;top:-6px;white-space:nowrap;background:var(--papier);color:var(--encre);font-size:11px;font-weight:800;padding:4px 8px;border-radius:10px 10px 0 10px;opacity:0;transition:opacity .3s}
-.mascotte:hover .bulle,.mascotte .bulle:not(:empty){opacity:1}
-.matin img{animation:baille 3.5s ease-in-out infinite;filter:brightness(.9)}
-.midi img{animation:marche .6s ease-in-out infinite}
-.gouter img{animation:saute 1.1s cubic-bezier(.3,0,.4,1) infinite}
-.soir img{animation:balance 3s ease-in-out infinite}
-.minuit img{animation:dort 4s ease-in-out infinite;filter:brightness(.6)}
-.minuit .bulle{animation:zzz 2s ease-in-out infinite}
-@keyframes baille{0%,100%{transform:rotate(-4deg) scaleY(.96)}50%{transform:rotate(3deg) scaleY(1.04)}}
-@keyframes marche{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
-@keyframes saute{0%,100%{transform:translateY(0) scale(1.04,.96)}40%{transform:translateY(-18px) scale(.97,1.03)}60%{transform:translateY(-18px) rotate(8deg)}}
-@keyframes balance{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
-@keyframes dort{0%,100%{transform:rotate(-12deg) scale(.98)}50%{transform:rotate(-10deg) scale(1.01)}}
-@keyframes zzz{50%{transform:translateY(-6px);opacity:.5}}
-@media(prefers-reduced-motion:reduce){.mascotte img,.mascotte .bulle{animation:none}}
