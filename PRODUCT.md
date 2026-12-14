@@ -10,7 +10,7 @@ web
 Deux publics à égalité : le grand public qui arrive depuis YouTube et TikTok pour découvrir les applis, et des développeurs curieux du code et de la manière de créer des applis avec l'IA. Le site doit impressionner le premier sans décevoir le second.
 
 ## Product Purpose
-Vitrine de MyBlackWhite, développeur indépendant : des applis Android, des logiciels Windows et des applis web, gratuits et open source, faits avec l'IA. Réussite : le visiteur télécharge une appli et s'abonne (YouTube, TikTok, Discord).
+Vitrine de MyBlackWhite, développeur indépendant : des applis Android, des logiciels Windows et des applis web, gratuits, faits avec l'IA. Réussite : le visiteur télécharge une appli et s'abonne (YouTube, TikTok, Discord).
 
 ## Positioning
 Tout est gratuit, tout le code est ouvert et consultable sans quitter le site (onglets GitHub intégrés), et tout est fait avec l'IA par une seule personne.

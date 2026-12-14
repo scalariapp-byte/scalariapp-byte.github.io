@@ -24,7 +24,7 @@
     <a class="bobine-btn" href="${racine}index.html#bobine" aria-label="Choisir une page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="12" cy="17.4" r="2.2"/><circle cx="6.6" cy="12" r="2.2"/><circle cx="17.4" cy="12" r="2.2"/></svg></a>
   </div></header>`);
   document.body.insertAdjacentHTML('beforeend', `<footer class="pied"><div class="l">
-    <div><a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p style="margin:12px 0 0;max-width:330px">Des applis simples, faites avec l'IA. Code ouvert sous licence libre.</p></div>
+    <div><a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p style="margin:12px 0 0;max-width:330px">Des applis simples, faites avec l'IA. Code visible, usage personnel uniquement : voir la licence de chaque dépôt.</p></div>
     <nav>${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}">${p[1]}</a>`).join('')}</nav>
     <div class="icones"><a href="${R.youtube}" aria-label="YouTube">${ICO.yt}</a><a href="${R.tiktok}" aria-label="TikTok">${ICO.tt}</a><a href="${R.discord}" aria-label="Discord">${ICO.dc}</a><a href="${R.github}" aria-label="GitHub">${ICO.gh}</a></div>
   </div><div class="l" style="margin-top:30px">© ${new Date().getFullYear()} MyBlackWhite</div></footer>
