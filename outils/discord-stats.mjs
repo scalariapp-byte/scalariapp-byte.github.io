@@ -6,8 +6,18 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const GC = process.env.GC_URL || 'https://myblackwhite.goatcounter.com/api/v0';
 const SITE = 'https://scalariapp-byte.github.io';
 const OWNER = 'scalariapp-byte';
-const { GOATCOUNTER_TOKEN, DISCORD_WEBHOOK, GITHUB_TOKEN, STATE_FILE = 'state.json' } = process.env;
+// Nettoie un secret collé avec des espaces, retours à la ligne ou guillemets.
+const propre = v => (v || '').trim().replace(/^["'<]+|["'>]+$/g, '').trim();
+const { GITHUB_TOKEN, STATE_FILE = 'state.json' } = process.env;
+const GOATCOUNTER_TOKEN = propre(process.env.GOATCOUNTER_TOKEN);
+const DISCORD_WEBHOOK = propre(process.env.DISCORD_WEBHOOK).replace(/\?.*$/, '').replace(/\/+$/, '');
 if (!DISCORD_WEBHOOK) { console.log('Secret DISCORD_WEBHOOK absent : rien à faire.'); process.exit(0); }
+if (!/^https:\/\/(\w+\.)?discord(app)?\.com\/api\/webhooks\/\d+\/[\w-]+$/.test(DISCORD_WEBHOOK) && !process.env.GC_URL) {
+  console.log(`::error::Le secret DISCORD_WEBHOOK n'est pas une URL de webhook Discord (${DISCORD_WEBHOOK.length} caractères, ${DISCORD_WEBHOOK.startsWith("http") ? "c'est une adresse web, mais pas celle d'un webhook" : "ce n'est pas une adresse web"}). ` +
+    "Il doit commencer par https://discord.com/api/webhooks/ : Paramètres du serveur → Intégrations → Webhooks → Copier l'URL du webhook.");
+  process.exit(1);
+}
+let gcErreur = false;
 
 const state = (() => { try { return JSON.parse(readFileSync(STATE_FILE, 'utf8')); } catch { return {}; } })();
 const now = new Date();
@@ -17,11 +27,15 @@ const ilYa = j => heure(now.getTime() - j * 864e5);
 const nb = n => n.toLocaleString('fr-FR');
 
 async function gc(chemin, params = {}) {
-  if (!GOATCOUNTER_TOKEN) return null;
+  if (!GOATCOUNTER_TOKEN || gcErreur) return null;
   const u = new URL(GC + chemin);
   for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
   const r = await fetch(u, { headers: { Authorization: `Bearer ${GOATCOUNTER_TOKEN}`, 'Content-Type': 'application/json' } });
   if (r.status === 429) { await new Promise(s => setTimeout(s, 3000)); return gc(chemin, params); }
+  if (r.status === 401 || r.status === 403) {
+    if (!gcErreur) console.log("::warning::Clé GoatCounter refusée (" + (await r.text()) + ") : vérifie le secret GOATCOUNTER_TOKEN (Settings → API sur GoatCounter, permission « Read statistics »). Les téléchargements sont quand même envoyés.");
+    gcErreur = true; return null;
+  }
   if (!r.ok) { console.log(`GoatCounter ${chemin} : HTTP ${r.status} ${await r.text()}`); return null; }
   return r.json();
 }
@@ -97,13 +111,13 @@ const [t1, t7, t30, top7, refs, pays, sys] = await Promise.all([
 const totalDl = Object.values(dl).reduce((s, n) => s + n, 0);
 const parAppli = apps.filter(a => dl[a.repo] != null).sort((a, b) => dl[b.repo] - dl[a.repo])
   .map(a => { const j = dl[a.repo] - (state.dlJour?.[a.repo] ?? dl[a.repo]); return `**${nb(dl[a.repo])}** · ${a.nom}${j > 0 ? ` (+${j} aujourd'hui)` : ''}`; });
-const fields = GOATCOUNTER_TOKEN ? [
+const fields = GOATCOUNTER_TOKEN && !gcErreur ? [
   { name: '👀 Visiteurs', value: `24 h : **${nb(t1 ?? 0)}** · 7 jours : **${nb(t7 ?? 0)}** · 30 jours : **${nb(t30 ?? 0)}**` },
   { name: '📄 Pages les plus vues (7 j)', value: liste(top7, p => `**${nb(p.count)}** · ${lien(p)}`), inline: false },
   { name: '🔗 Venus de (7 j)', value: liste(refs, r => `**${nb(r.count)}** · ${r.name || 'Accès direct'}`), inline: true },
   { name: '🌍 Pays (7 j)', value: liste(pays, r => `**${nb(r.count)}** · ${r.name || 'Inconnu'}`), inline: true },
   { name: '📱 Systèmes (7 j)', value: liste(sys, r => `**${nb(r.count)}** · ${r.name || 'Inconnu'}`), inline: true },
-] : [{ name: '👀 Visites', value: 'Ajoute le secret GOATCOUNTER_TOKEN pour voir les visites.' }];
+] : [{ name: '👀 Visites', value: gcErreur ? '⚠️ Clé GoatCounter refusée : vérifie le secret GOATCOUNTER_TOKEN.' : 'Ajoute le secret GOATCOUNTER_TOKEN pour voir les visites.' }];
 fields.push({ name: `⬇️ Téléchargements (total : ${nb(totalDl)})`, value: liste(parAppli, x => x).slice(0, 1024) });
 state.tableau = await discord({ embeds: [{ title: '📊 Tableau de bord MyBlackWhite', url: SITE, color: 0x0b0b0a, fields,
   footer: { text: 'Mis à jour toutes les 30 min · statistiques anonymes' }, timestamp: iso(now) }] }, state.tableau);
