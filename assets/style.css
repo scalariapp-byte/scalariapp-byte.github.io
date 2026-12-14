@@ -577,3 +577,6 @@ html,body{overflow-x:clip}
   .projo-cadre b{font-size:min(15vw,24vh)}
   .parle{margin:14px 0 20px;padding:16px 20px}
 }
+
+/* Compteur Discord sur le bouton "Rejoindre le Discord" */
+.dc-on { font-size: .8em; opacity: .75; margin-left: .4em; white-space: nowrap }
