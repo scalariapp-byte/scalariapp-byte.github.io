@@ -20,7 +20,7 @@ addEventListener('load', () => {
   s.onload = () => new Crate({
     server: DISCORD.SERVER_ID,
     channel: DISCORD.CHANNEL_ID,
-    location: [-110, 'right'],     // remonté : 110 px au-dessus du bas de l'écran
+    location: [-130, 'right'],     // remonté : 130 px au-dessus du bas de l'écran
     color: '#000',                 // fond de la bulle
     glyph: ['https://scalariapp-byte.github.io/assets/logo.png', '60%'],
     notifications: true,
