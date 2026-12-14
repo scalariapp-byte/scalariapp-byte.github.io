@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 
 // Format vertical pensé pour le téléphone : l'image remplit la largeur de l'écran dans Discord.
 export const LARGEUR = 1080, HAUTEUR = 1920;
+export const BILAN_L = 1080, BILAN_H = 1350;
 const FOND = '#0b0b0a', CARTE = '#151514', PAPIER = '#ecebe7', GRIS = '#9b9a95', TRAIT = '#2a2a28', ROUGE = '#e0262b';
 
 const nb = n => (n ?? 0).toLocaleString('fr-FR');
@@ -48,20 +49,14 @@ function classement(items, n = 6, extra = () => '') {
     <i style="width:${Math.max(2, x.n / max * 100)}%"></i></li>`).join('')}</ol>`;
 }
 
-export function tableauHTML(d) {
+// En-tête commun (polices et styles) du tableau et du bilan.
+function tete(l, h) {
   const racine = pathToFileURL(resolve('assets/fonts')).href;
-  const jours = d.jours.map(j => j.n);
-  const etiqJours = d.jours.map((j, i) => (i % 5 === 0 || i === d.jours.length - 1) ? j.day.slice(8, 10) + '/' + j.day.slice(5, 7) : '');
-  const heureCour = d.heureCourante ?? 23;
-  const etiqHeures = d.heures.map((_, i) => i % 6 === 0 ? `${i}h` : '');
-  const perfo = `<div class="perfo">${'<span></span>'.repeat(52)}</div>`;
-  const kpi = (num, titre, val, prec, sous = '') => `<div class="carte kpi"><span class="num">${num}</span><h3>${titre}</h3>
-    <div class="gros">${nb(val)}</div><div class="sous">${evolution(val, prec)}${sous}</div></div>`;
   return `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;src:url("${racine}/archivo-latin.woff2") format("woff2")}
 @font-face{font-family:Marker;src:url("${racine}/permanent-marker-400-latin.woff2") format("woff2")}
 *{box-sizing:border-box;margin:0}
-body{width:${LARGEUR}px;height:${HAUTEUR}px;background:${FOND};color:${PAPIER};font:20px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;position:relative}
+body{width:${l}px;height:${h}px;background:${FOND};color:${PAPIER};font:20px/1.35 Archivo,system-ui,sans-serif;overflow:hidden;position:relative}
 .perfo{display:flex;justify-content:space-between;padding:0 12px;height:12px;margin:14px 0}
 .perfo span{width:14px;height:10px;border-radius:2px;background:${PAPIER};opacity:.9}
 .page{padding:0 32px}
@@ -90,7 +85,18 @@ h3 em{font-style:normal;color:${GRIS};font-size:18px;font-stretch:75%;font-weigh
 .vide{color:${GRIS};font-size:18px}
 footer{display:flex;justify-content:space-between;gap:20px;color:${GRIS};font-size:16px;font-weight:600;margin-top:18px}
 .demo{position:absolute;top:300px;right:50px;font-family:Marker;color:${ROUGE};font-size:52px;transform:rotate(-10deg);border:4px solid ${ROUGE};padding:2px 18px;border-radius:8px;background:${FOND}}
-</style></head><body>
+</style></head><body>`;
+}
+const perfo = `<div class="perfo">${'<span></span>'.repeat(40)}</div>`;
+
+export function tableauHTML(d) {
+  const jours = d.jours.map(j => j.n);
+  const etiqJours = d.jours.map((j, i) => (i % 5 === 0 || i === d.jours.length - 1) ? j.day.slice(8, 10) + '/' + j.day.slice(5, 7) : '');
+  const heureCour = d.heureCourante ?? 23;
+  const etiqHeures = d.heures.map((_, i) => i % 6 === 0 ? `${i}h` : '');
+  const kpi = (num, titre, val, prec, sous = '') => `<div class="carte kpi"><span class="num">${num}</span><h3>${titre}</h3>
+    <div class="gros">${nb(val)}</div><div class="sous">${evolution(val, prec)}${sous}</div></div>`;
+  return `${tete(LARGEUR, HAUTEUR)}
 ${perfo}
 <div class="page">
 <header><h1><small>MYBLACKWHITE ▸ MBW 400 NOIR</small>Tableau de bord</h1>
@@ -117,6 +123,52 @@ ${kpi('03A', 'Visiteurs · 30 jours', d.kpi.v30, d.kpi.v30p, 'vs 30 jours avant'
 ${d.demo ? '<div class="demo">données de démo</div>' : ''}
 <div style="position:absolute;bottom:0;left:0;right:0">${perfo}</div>
 </body></html>`;
+}
+
+// Bilan de la semaine (format 4:5) : visiteurs jour par jour face à la semaine d'avant, applis, pages.
+export function bilanHTML(d) {
+  const max = Math.max(1, ...d.jours.map(j => j.n), ...d.joursPrec), l = 972, h = 350, pas = l / 7, ep = 44;
+  const y = v => h - v / max * (h - 30);
+  let svg = `<line x1="0" x2="${l}" y1="${h}" y2="${h}" stroke="#2a2a28"/>`;
+  d.jours.forEach((j, i) => {
+    const x = i * pas + (pas - ep) / 2, p = d.joursPrec[i] ?? 0;
+    if (p > 0) svg += `<path d="M${x - 10},${y(p)}h${ep + 20}" stroke="#9b9a95" stroke-width="3" stroke-dasharray="5 4"/>`;
+    if (j.n > 0) { const t = y(j.n), r = Math.min(4, h - t);
+      svg += `<path d="M${x},${h}V${t + r}q0,-${r} ${r},-${r}h${ep - 2 * r}q${r},0 ${r},${r}V${h}Z" fill="${i === 6 ? '#e0262b' : '#ecebe7'}" opacity="${i === 6 ? 1 : .85}"/>`;
+      svg += `<text x="${x + ep / 2}" y="${Math.min(t, p > 0 ? y(p) : t) - 12}" class="val" text-anchor="middle">${nb(j.n)}</text>`; }
+    svg += `<text x="${x + ep / 2}" y="${h + 26}" class="ax" text-anchor="middle">${esc(j.nom)}</text>`;
+  });
+  const evo = d.visiteursPrec == null ? '' : evolution(d.visiteurs, d.visiteursPrec);
+  const top = d.applis[0];
+  return `${tete(BILAN_L, BILAN_H)}
+${perfo}
+<div class="page">
+<header><h1><small>MYBLACKWHITE ▸ BILAN</small>La semaine</h1>
+<div class="maj"><span class="direct">bilan</span>Du<b>${esc(d.periode)}</b></div></header>
+<div class="grille" style="grid-template-columns:1fr 1fr 1fr">
+<div class="carte kpi"><span class="num">01A</span><h3>Visiteurs</h3><div class="gros">${nb(d.visiteurs)}</div><div class="sous">${evo}vs semaine d'avant</div></div>
+<div class="carte kpi"><span class="num">02A</span><h3>Télécharg.</h3><div class="gros">+${nb(d.dlGagnes)}</div><div class="sous"><span class="evo">${nb(d.dlTotal)}</span>au total</div></div>
+<div class="carte kpi"><span class="num">03A</span><h3>Top appli</h3><div class="gros" style="font-size:${top && top.nom.length > 9 ? 52 : 78}px;line-height:1.1">${top ? esc(court(top.nom, 16)) : '—'}</div><div class="sous">${top ? `<span class="evo">+${nb(top.n)}</span>cette semaine` : 'pas de téléchargement'}</div></div>
+</div>
+<div class="grille"><div class="carte"><span class="num">04A</span><h3>Visiteurs par jour <em>· pointillés : semaine d'avant</em></h3><svg width="${l}" height="${h + 34}" viewBox="0 0 ${l} ${h + 34}">${svg}</svg></div></div>
+<div class="grille" style="grid-template-columns:1fr 1fr 1fr">
+<div class="carte"><span class="num">05A</span><h3>Pages <em>· 7 j</em></h3>${classement(d.pages, 4)}</div>
+<div class="carte"><span class="num">06A</span><h3>Venus de <em>· 7 j</em></h3>${classement(d.refs, 4)}</div>
+<div class="carte"><span class="num">07A</span><h3>Pays <em>· 7 j</em></h3>${classement(d.pays, 4)}</div>
+</div>
+<footer><span>Applis de la semaine : ${d.applis.length ? d.applis.slice(0, 4).map(a => `${esc(a.nom)} +${nb(a.n)}`).join(' · ') : '—'}</span><span>statistiques anonymes</span></footer>
+</div>
+${d.demo ? '<div class="demo">données de démo</div>' : ''}
+<div style="position:absolute;bottom:0;left:0;right:0">${perfo}</div>
+</body></html>`;
+}
+
+export function bilanDemo() {
+  const r = (a, b) => Math.round(a + Math.random() * (b - a));
+  return { demo: true, periode: '8 déc. → 14 déc.', visiteurs: 412, visiteursPrec: 355,
+    jours: ['lun', 'mar', 'mer', 'jeu', 'ven', 'sam', 'dim'].map(nom => ({ nom, n: r(30, 90) })), joursPrec: Array.from({ length: 7 }, () => r(20, 80)),
+    dlGagnes: 17, dlTotal: 171, applis: [{ nom: 'Fichiers', n: 9 }, { nom: 'Galerie', n: 5 }, { nom: 'FanficHub', n: 3 }],
+    pages: donneesDemo().pages, refs: donneesDemo().refs, pays: donneesDemo().pays };
 }
 
 // Données fictives pour prévisualiser la mise en page (affichées avec un tampon « démo »).

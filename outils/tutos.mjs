@@ -16,7 +16,7 @@ export const TUTOS = [
     ['Surveille ton PC', "L'appli affiche en direct l'utilisation du processeur, de la carte graphique et de la mémoire : pratique pendant une partie ou un stream."],
   ],
   faq: [
-    ['Est-ce que c\'est gratuit ?', "Oui. L'appli est gratuite et son code est ouvert sur GitHub."],
+    ['Est-ce que c\'est gratuit ?', "Oui. L'appli est gratuite, et son code est visible sur GitHub pour un usage personnel."],
     ['Faut-il un téléphone récent ?', "Non, c'est justement fait pour redonner une utilité à un vieux téléphone Android."],
     ['Pourquoi en USB et pas en Wi-Fi ?', "Le câble évite les coupures et les décalages, et le téléphone se recharge en même temps."],
   ],
@@ -46,7 +46,7 @@ export const TUTOS = [
   slug: 'tuto-galerie-photo-android-editeur', app: 'galerie',
   titre: 'Une galerie photo Android rapide, avec un vrai éditeur et les doublons repérés',
   seo: 'Galerie photo Android rapide avec éditeur (filtres, courbes) et doublons · MyBlackWhite',
-  desc: "Range tes photos par jour, retrouve-les par album, date ou type, repère les doublons et retouche-les avec des filtres et des courbes : une galerie Android gratuite et open source.",
+  desc: "Range tes photos par jour, retrouve-les par album, date ou type, repère les doublons et retouche-les avec des filtres et des courbes : une galerie Android gratuite.",
   intro: "La galerie installée d'origine sur beaucoup de téléphones est lente ou limitée, et les éditeurs photo sont souvent des applis à part, remplies de pubs. Galerie fait les deux : elle range tes photos rapidement et elle les retouche avec de vrais outils.",
   besoin: ["Un téléphone Android"],
   etapes: [
@@ -57,7 +57,7 @@ export const TUTOS = [
     ['Explore la carte et les vidéos', "La carte place tes photos là où elles ont été prises, et tu peux extraire une image d'une vidéo."],
   ],
   faq: [
-    ['Est-ce que c\'est gratuit ?', "Oui, gratuit et open source : le code est sur GitHub."],
+    ['Est-ce que c\'est gratuit ?', "Oui, gratuit. Le code est visible sur GitHub, pour un usage personnel."],
     ['Comment retrouver mes photos en double ?', "Ouvre l'album automatique des doublons : Galerie les y regroupe."],
   ],
 },

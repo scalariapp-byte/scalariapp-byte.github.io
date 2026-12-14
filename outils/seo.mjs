@@ -41,9 +41,9 @@ const OS = { android: 'Android', windows: 'Windows', web: 'Web' };
 const CAT = { android: 'MobileApplication', windows: 'DesktopApplication', web: 'WebApplication' };
 
 const PAGES = {
-  'index.html': { url: '', titre: "MyBlackWhite · Applis Android, logiciels PC et applis web gratuits", desc: `MyBlackWhite : ${APPS.length} applis Android, logiciels Windows et applis web gratuits et open source, faits avec l'IA. Assistant IA, Kalvessor, Stream Deck et plus.`,
+  'index.html': { url: '', titre: "MyBlackWhite · Applis Android, logiciels PC et applis web gratuits", desc: `MyBlackWhite : ${APPS.length} applis Android, logiciels Windows et applis web gratuits, faits avec l'IA. Assistant IA, Kalvessor, Stream Deck et plus.`,
     jsonld: { '@context': 'https://schema.org', '@graph': [ORGA, { '@type': 'WebSite', name: 'MyBlackWhite', url: SITE, inLanguage: 'fr', publisher: { '@id': SITE + '#orga' } }] } },
-  'applis.html': { titre: 'Toutes les applis MyBlackWhite · Android, PC et web', desc: `Le catalogue complet des ${APPS.length} applis MyBlackWhite : Android, logiciels Windows et applis web, gratuits et open source.`,
+  'applis.html': { titre: 'Toutes les applis MyBlackWhite · Android, PC et web', desc: `Le catalogue complet des ${APPS.length} applis MyBlackWhite : Android, logiciels Windows et applis web, gratuits.`,
     jsonld: { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Applis MyBlackWhite', itemListElement: APPS.map((a, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + fichierApp(a), name: a.nom })) } },
   'kalvessor.html': { image: SITE + 'assets/og/kalvessor.jpg', titre: 'Kalvessor · cercle privé famille et équipe, auto-hébergé · MyBlackWhite', desc: 'Kalvessor, appli Android gratuite : discussions, carte, agenda et notes pour ta famille ou ton équipe, sur ton propre serveur (Raspberry Pi, PC ou Firebase).', type: 'article',
     jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'MobileApplication', name: 'Kalvessor', operatingSystem: 'Android', applicationCategory: 'CommunicationApplication', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: ORGA, url: SITE + 'kalvessor.html' }, fil(['Applis', 'applis.html'], ['Kalvessor', 'kalvessor.html'])] } },
@@ -59,7 +59,7 @@ const modele = lire('appli.html');
 const apps = APPS.filter(a => !a.page);
 for (const a of apps) {
   const f = fichierApp(a);
-  const desc = `${a.nom} : ${a.court} ${TYPES[a.type]} ${a.type === 'windows' ? 'gratuit' : 'gratuite'} et open source par MyBlackWhite.`.slice(0, 300);
+  const desc = `${a.nom} : ${a.court} ${TYPES[a.type]} ${a.type === 'windows' ? 'gratuit' : 'gratuite'} par MyBlackWhite.`.slice(0, 300);
   let h = tete(modele, {
     image: SITE + `assets/og/${a.id}.jpg`, titre: `${a.nom} · ${TYPES[a.type]} ${a.type === 'windows' ? 'gratuit' : 'gratuite'} · MyBlackWhite`, desc, url: f, type: 'article',
     jsonld: { '@context': 'https://schema.org', '@graph': [{

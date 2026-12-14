@@ -13,24 +13,47 @@
   window.ICO = ICO;
   window.RESEAUX = { youtube: 'https://www.youtube.com/@myblackwhite.officiel', tiktok: 'https://www.tiktok.com/@myblackwhite.officiel', discord: 'https://discord.gg/JAg7dEp3c', github: 'https://github.com/scalariapp-byte' };
   const R = window.RESEAUX;
+  const LANGUES = [['fr', 'Français'], ['en', 'English'], ['es', 'Español'], ['de', 'Deutsch'], ['it', 'Italiano'], ['pt', 'Português'], ['nl', 'Nederlands'], ['ar', 'العربية']];
+  const LANGUE = (document.cookie.match(/googtrans=\/fr\/([\w-]+)/) || [])[1] || 'fr';
   const PAGES = [['index.html', 'Accueil', 'accueil'], ['applis.html?t=android', 'Android', 'android'], ['applis.html?t=windows', 'PC', 'windows'], ['applis.html?t=web', 'Web', 'web'], ['kalvessor.html', 'Kalvessor', 'kalvessor'], ['videos.html', 'Vidéos', 'videos'], ['tutos.html', 'Tutos', 'tutos'], ['skills.html', 'Skills', 'skills'], ['stats.html', 'Stats', 'stats'], ['demo/', 'Essayer Assistant IA', 'demo']];
   const racine = document.body.dataset.racine || '';
   if (ici === 'applis') { const app = window.ID && (window.APPS || []).find(x => x.id === window.ID); ici = app ? app.type : new URLSearchParams(location.search).get('t') || ''; }
 
   document.body.insertAdjacentHTML('afterbegin', `<header class="entete"><div class="l">
-    <a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>
+    <a class="marque notranslate" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a>
     <nav class="liens">${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}"${p[2] === ici ? ' class="ici"' : ''}>${p[1]}</a>`).join('')}</nav>
     <button class="chercher" type="button" aria-label="Rechercher">${ICO.loupe}<span>Rechercher…</span><kbd>Ctrl K</kbd></button>
+    <div class="langue notranslate"><button type="button" aria-haspopup="true" aria-expanded="false" aria-label="Langue du site">${LANGUE.toUpperCase()}</button>
+      <div class="langues" role="menu">${LANGUES.map(([c, n]) => `<a href="#" role="menuitem" data-l="${c}"${c === LANGUE ? ' class="ici"' : ''}><b>${c.toUpperCase()}</b>${n}</a>`).join('')}</div></div>
     <a class="bobine-btn" href="${racine}index.html#bobine" aria-label="Choisir une page"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="12" cy="17.4" r="2.2"/><circle cx="6.6" cy="12" r="2.2"/><circle cx="17.4" cy="12" r="2.2"/></svg></a>
   </div></header>`);
+  const reseauxDejaLa = !!document.getElementById('res');
   document.body.insertAdjacentHTML('beforeend', `<footer class="pied"><div class="l">
-    <div><a class="marque" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p style="margin:12px 0 0;max-width:330px">Des applis simples, faites avec l'IA. Code ouvert sous licence libre.</p></div>
-    <nav>${PAGES.map(p => `<a href="${racine}${p[0]}" data-film="${p[1]}">${p[1]}</a>`).join('')}</nav>
-    <div class="icones"><a href="${R.youtube}" aria-label="YouTube">${ICO.yt}</a><a href="${R.tiktok}" aria-label="TikTok">${ICO.tt}</a><a href="${R.discord}" aria-label="Discord">${ICO.dc}</a><a href="${R.github}" aria-label="GitHub">${ICO.gh}</a></div>
-  </div><div class="l" style="margin-top:30px">© ${new Date().getFullYear()} MyBlackWhite</div></footer>
+    <div><a class="marque notranslate" href="${racine}index.html"><img src="${racine}assets/logo-180.png" alt="">MyBlackWhite</a><p>Des applis simples, faites avec l'IA. Code visible, usage personnel uniquement.</p></div>
+    ${reseauxDejaLa ? '' : `<div class="icones"><a href="${R.youtube}" aria-label="YouTube">${ICO.yt}</a><a href="${R.tiktok}" aria-label="TikTok">${ICO.tt}</a><a href="${R.discord}" aria-label="Discord">${ICO.dc}</a><a href="${R.github}" aria-label="GitHub">${ICO.gh}</a></div>`}
+  </div><div class="l copy">© ${new Date().getFullYear()} MyBlackWhite</div></footer>
   <div class="rech" role="dialog" aria-label="Recherche"><div class="boite"><label>${ICO.loupe}<input placeholder="Chercher une appli, une page, une vidéo…" autocomplete="off"></label><div class="res"></div></div></div>`);
 
   const ent = document.querySelector('.entete');
+
+  /* Langue : le site est écrit en français ; les autres langues passent par la traduction automatique de Google,
+     chargée seulement quand le visiteur en choisit une. */
+  const lg = ent.querySelector('.langue'), lgBtn = lg.querySelector('button');
+  const ouvreLg = o => { lg.classList.toggle('ouvert', o); lgBtn.setAttribute('aria-expanded', o); };
+  lgBtn.onclick = e => { e.stopPropagation(); ouvreLg(!lg.classList.contains('ouvert')); };
+  addEventListener('click', e => { if (!lg.contains(e.target)) ouvreLg(false); });
+  lg.querySelectorAll('[data-l]').forEach(a => a.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    const c = a.dataset.l, dom = location.hostname;
+    for (const d of ['', `; domain=${dom}`, `; domain=.${dom}`]) document.cookie = `googtrans=${c === 'fr' ? '' : `/fr/${c}`}; path=/${d}${c === 'fr' ? '; max-age=0' : ''}`;
+    location.reload();
+  });
+  if (LANGUE !== 'fr') {
+    document.body.insertAdjacentHTML('beforeend', '<div id="gt" hidden></div>');
+    window.gtInit = () => new google.translate.TranslateElement({ pageLanguage: 'fr', autoDisplay: false }, 'gt');
+    const s = document.createElement('script'); s.src = 'https://translate.google.com/translate_a/element.js?cb=gtInit'; s.async = true;
+    document.head.appendChild(s);
+  }
 
   /* Recherche */
   const rech = document.querySelector('.rech'), champ = rech.querySelector('input'), res = rech.querySelector('.res');
@@ -42,7 +65,7 @@
     { g: 'Réseaux', t: 'YouTube', s: '@myblackwhite.officiel', u: R.youtube, mots: 'youtube chaine video' },
     { g: 'Réseaux', t: 'TikTok', s: '@myblackwhite.officiel', u: R.tiktok, mots: 'tiktok' },
     { g: 'Réseaux', t: 'Discord', s: 'Rejoindre le serveur', u: R.discord, mots: 'discord aide serveur communaute' },
-    { g: 'Réseaux', t: 'GitHub', s: 'Tout le code', u: R.github, mots: 'github code depot source' }
+    { g: 'Réseaux', t: 'GitHub', s: 'Le code (usage perso)', u: R.github, mots: 'github code depot source' }
   ];
   let sel = 0, liste = [];
   const affiche = () => {
