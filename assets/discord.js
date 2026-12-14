@@ -1,7 +1,7 @@
 /* MyBlackWhite · Chat Discord invité (WidgetBot Crate) + compteur en ligne */
 const DISCORD = {
-  SERVER_ID: 'COLLER_TON_SERVER_ID_ICI',   // Paramètres serveur > Widget > ID du serveur
-  CHANNEL_ID: 'COLLER_TON_CHANNEL_ID_ICI'  // Clic droit sur le salon > Copier l'identifiant
+  SERVER_ID: '1565867934293823609',   // Paramètres serveur > Widget > ID du serveur
+  CHANNEL_ID: '1565867934763458621'  // Clic droit sur le salon > Copier l'identifiant
 };
 
 /* 1. Compteur "X en ligne" sur le bouton #dc (API Widget publique de Discord) */
