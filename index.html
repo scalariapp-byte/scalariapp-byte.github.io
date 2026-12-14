@@ -26,7 +26,7 @@
 </div></div>
 
 <section class="bobine-s" id="bobine"><div class="l">
-  <img class="mascotte" src="assets/mascotte.svg?v=3d" alt="Bobi, la mascotte" width="96" height="103">
+  <div class="mascotte" id="bobi" aria-hidden="true"><span class="bulle"></span><img src="assets/bobi.webp" alt="" width="142" height="160"></div>
   <h2>Où on va&nbsp;?</h2>
   <p class="sous">Touche une image, la pellicule t'y emmène.</p>
   <nav class="bobine" id="bobine-l" aria-label="Pages du site"></nav>
@@ -64,4 +64,8 @@ document.getElementById('dc').href = R.discord;
 document.getElementById('res').innerHTML = [['YouTube', 'S\'abonner', R.youtube, '#ff0033', ICO.yt], ['TikTok', 'Suivre', R.tiktok, '#111', ICO.tt], ['Discord', 'Rejoindre', R.discord, '#5865f2', ICO.dc], ['GitHub', 'Tout le code', R.github, '#24292f', ICO.gh]].map(r => `<a class="reseau" href="${r[2]}"><i style="background:${r[3]}">${r[4]}</i><div><b>${r[0]}</b><small>${r[1]}</small></div></a>`).join('');
 </script>
 <script src="assets/discord.js" defer></script>
+<script>/* Bobi change d'humeur selon l'heure */
+(() => { const h = new Date().getHours(), b = document.getElementById('bobi');
+  const [c, t] = h >= 22 || h < 5 ? ['minuit', 'Zzz…'] : h < 11 ? ['matin', 'Pas réveillé…'] : h < 15 ? ['midi', 'En route !'] : h < 18 ? ['gouter', "C'est l'heure du goûter !"] : ['soir', 'Bonne soirée'];
+  if (b) { b.classList.add(c); b.querySelector('.bulle').textContent = t; } })();</script>
 </body></html>
