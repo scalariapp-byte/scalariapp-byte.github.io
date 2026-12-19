@@ -1,0 +1,49 @@
+{
+ "heure": "2026-12-19T14:00:00Z",
+ "vus": {},
+ "jour": "2026-12-19",
+ "dlJour": {
+  "assistant-ia": 5,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 111,
+  "Navigateur": 9,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11
+ },
+ "dl": {
+  "assistant-ia": 5,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 111,
+  "Navigateur": 9,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11
+ },
+ "tableau": "1582077421967122472",
+ "tableauHook": "1582077007502639159",
+ "dlSemaine": {
+  "assistant-ia": 5,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 111,
+  "Navigateur": 7,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11
+ },
+ "attente": {
+  "pages": {},
+  "dl": {}
+ },
+ "activiteHeure": "2026-12-16T06:00:00Z",
+ "versions": {
+  "assistant-ia": 480682732,
+  "stream_deck": 453603933,
+  "Galerie": 468030832,
+  "Gestionnaire-de-fichiers-android": 468479142,
+  "Navigateur": 447678884,
+  "Manga-scan": 436747263,
+  "Microsoft-store-dev": 478063033
+ },
+ "bilan": "2026-12-14"
+}
