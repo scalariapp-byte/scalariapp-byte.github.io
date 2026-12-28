@@ -64,7 +64,7 @@ for (const a of apps) {
     image: SITE + `assets/og/${a.id}.jpg`, titre: `${a.nom} · ${TYPES[a.type]} ${a.type === 'windows' ? 'gratuit' : 'gratuite'} · MyBlackWhite`, desc, url: f, type: 'article',
     jsonld: { '@context': 'https://schema.org', '@graph': [{
       '@type': CAT[a.type], name: a.nom, description: a.desc, operatingSystem: OS[a.type], applicationCategory: 'UtilitiesApplication',
-      programmingLanguage: a.lang, url: SITE + f, ...(a.site ? { sameAs: a.site } : {}), codeRepository: a.repo ? `https://github.com/scalariapp-byte/${a.repo}` : undefined,
+      programmingLanguage: a.lang, url: SITE + f, ...(a.site ? { sameAs: a.site } : {}), codeRepository: a.repo ? `https://github.com/scalariapp-byte/${a.repo}${a.dossier ? '/tree/main/' + a.dossier : ''}` : undefined,
       offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: ORGA,
     }, fil(['Applis', 'applis.html'], [a.nom, f])] },
   });
@@ -135,9 +135,10 @@ visites('TOTAL').then(n => document.getElementById('st-visites').textContent = n
     const l = { a, dl: null, et: null, maj: null, vu: await visites('/' + lienApp(a)) };
     if (a.repo) try {
       const r = await lire('https://api.github.com/repos/' + GH + '/' + a.repo, 'gh:' + a.repo + ':/');
-      l.et = r.stargazers_count; l.maj = r.pushed_at;
+      l.et = a.dossier ? null : r.stargazers_count; l.maj = r.pushed_at;
       const v = await lire('https://api.github.com/repos/' + GH + '/' + a.repo + '/releases?per_page=100', 'gh:' + a.repo + ':/releases?per_page=100');
-      l.dl = v.reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
+      if (a.dossier) l.maj = versionsDe(a, v)[0]?.published_at;
+      l.dl = versionsDe(a, v).reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
     } catch {}
     return l;
   }));
