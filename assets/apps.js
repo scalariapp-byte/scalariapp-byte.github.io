@@ -7,7 +7,7 @@ const couv = (c1, c2, t) => `<div style="aspect-ratio:2/3;border-radius:8px;back
 
 window.APPS = [
 {
-  id: 'assistant-ia', repo: 'assistant-ia', nom: 'Assistant IA', type: 'windows', lang: 'Python', a: '#a78bfa', a2: '#f472b6',
+  id: 'assistant-ia', repo: 'logiciels-windows', dossier: 'assistant-ia', apk: 'Assistant-IA.zip', nom: 'Assistant IA', type: 'windows', lang: 'Python', a: '#a78bfa', a2: '#f472b6',
   court: "Le tableau de bord de tes projets avec Claude Code et des IA locales.",
   desc: "Assistant IA réunit tes projets, ton journal, Claude Code, une équipe d'IA qui tournent sur ton PC, GitHub et ton téléphone Android, dans une seule fenêtre.",
   points: ["Projets avec journal : réalisations, problèmes et conversations", "Claude Code en direct, sans terminal", "Équipe d'IA locales qui travaillent ensemble (Ollama)", "Connexion GitHub en un clic", "Pilote ton téléphone Android branché en USB"],
