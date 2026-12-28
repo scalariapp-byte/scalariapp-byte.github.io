@@ -18,7 +18,7 @@
   <div class="st-table"><table><thead><tr><th>Appli</th><th>Téléchargements</th><th>Étoiles</th><th>Visites de la page</th><th>Mise à jour</th></tr></thead><tbody id="st-lignes"></tbody></table></div>
   <p class="st-note">Sources : GoatCounter pour les visites (sans cookie), GitHub pour les téléchargements des versions et les étoiles. Les visites ne comptent pas les personnes qui bloquent les statistiques.</p>
 </div></section>
-<script src="assets/apps.js?v=12b99c96"></script><script src="assets/site.js?v=173463f1"></script><script>
+<script src="assets/apps.js?v=ae78a3e5"></script><script src="assets/site.js?v=173463f1"></script><script>
 const GC = 'https://myblackwhite.goatcounter.com/counter/';
 const nf = n => Number(n).toLocaleString('fr-FR');
 const lire = async (u, cle) => { const s = sessionStorage.getItem(cle); if (s) return JSON.parse(s); const r = await fetch(u); if (!r.ok) throw new Error(r.status); const j = await r.json(); sessionStorage.setItem(cle, JSON.stringify(j)); return j; };
@@ -29,9 +29,10 @@ visites('TOTAL').then(n => document.getElementById('st-visites').textContent = n
     const l = { a, dl: null, et: null, maj: null, vu: await visites('/' + lienApp(a)) };
     if (a.repo) try {
       const r = await lire('https://api.github.com/repos/' + GH + '/' + a.repo, 'gh:' + a.repo + ':/');
-      l.et = r.stargazers_count; l.maj = r.pushed_at;
+      l.et = a.dossier ? null : r.stargazers_count; l.maj = r.pushed_at;
       const v = await lire('https://api.github.com/repos/' + GH + '/' + a.repo + '/releases?per_page=100', 'gh:' + a.repo + ':/releases?per_page=100');
-      l.dl = v.reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
+      if (a.dossier) l.maj = versionsDe(a, v)[0]?.published_at;
+      l.dl = versionsDe(a, v).reduce((s, x) => s + (x.assets || []).reduce((y, f) => y + f.download_count, 0), 0);
     } catch {}
     return l;
   }));

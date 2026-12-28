@@ -62,22 +62,23 @@ function applis() {
   const src = readFileSync('assets/apps.js', 'utf8');
   const out = [];
   for (const bloc of src.split(/\bid:\s*'/).slice(1)) {
-    const repo = bloc.match(/repo:\s*'([^']+)'/)?.[1], nom = bloc.match(/nom:\s*'([^']+)'/)?.[1];
+    const repo = bloc.match(/repo:\s*'([^']+)'/)?.[1], nom = bloc.match(/nom:\s*'([^']+)'/)?.[1], dossier = bloc.match(/dossier:\s*'([^']+)'/)?.[1];
+    const cle = dossier?.split('/').pop() || repo;          // clé de l'appli dans l'état : un dépôt commun en contient plusieurs
     const id = bloc.split("'")[0], page = bloc.match(/page:\s*'([^']+)'/)?.[1] || `appli-${id}.html`;
-    if (repo && nom && /telecharger:\s*true/.test(bloc.split(/\n\s*\},?\s*\n/)[0]) && !out.some(a => a.repo === repo)) out.push({ repo, nom, id, page });
+    if (repo && nom && /telecharger:\s*true/.test(bloc.split(/\n\s*\},?\s*\n/)[0]) && !out.some(a => a.cle === cle)) out.push({ repo, dossier, cle, nom, id, page });
   }
   return out;
 }
-async function telechargements(repo) {
+async function telechargements({ repo, dossier, cle }) {
   let n = 0, derniere = null;
   for (let p = 1; p < 10; p++) {
     const r = await fetch(`${process.env.GH_API || 'https://api.github.com'}/repos/${OWNER}/${repo}/releases?per_page=100&page=${p}`,
       { headers: { Accept: 'application/vnd.github+json', ...(GITHUB_TOKEN && { Authorization: `Bearer ${GITHUB_TOKEN}` }) } });
     if (!r.ok) return null;
-    const rel = await r.json();
+    const page = await r.json(), rel = dossier ? page.filter(x => x.tag_name.startsWith(cle + '-')) : page;
     derniere ||= rel.find(x => !x.draft) && (x => ({ id: x.id, tag: x.tag_name, titre: x.name, corps: x.body || '', url: x.html_url, date: x.published_at }))(rel.find(x => !x.draft));
     for (const x of rel) for (const a of x.assets || []) if (!/sha256|\.txt$/i.test(a.name)) n += a.download_count;
-    if (rel.length < 100) break;
+    if (page.length < 100) break;
   }
   return { n, derniere };
 }
@@ -125,10 +126,10 @@ state.vus = Object.fromEntries(vusMaintenant.map(p => [p.path, p.count]));
 
 const apps = applis();
 const dl = {}, versions = {};
-for (const a of apps) { const t = await telechargements(a.repo); if (t) { dl[a.repo] = t.n; if (t.derniere) versions[a.repo] = t.derniere; } }
+for (const a of apps) { const t = await telechargements(a); if (t) { dl[a.cle] = t.n; if (t.derniere) versions[a.cle] = t.derniere; } }
 const premierPassage = !state.dl;
 const avant = { ...state.dl };
-const nouveauxDl = premierPassage ? [] : apps.filter(a => dl[a.repo] > (avant[a.repo] ?? dl[a.repo])).map(a => ({ ...a, n: dl[a.repo] - avant[a.repo] }));
+const nouveauxDl = premierPassage ? [] : apps.filter(a => dl[a.cle] > (avant[a.cle] ?? dl[a.cle])).map(a => ({ ...a, n: dl[a.cle] - avant[a.cle] }));
 const jour = iso(now).slice(0, 10);
 if (state.jour !== jour) { state.jour = jour; state.dlJour = { ...(state.dl || dl) }; }
 state.dl = { ...state.dl, ...dl };
@@ -137,12 +138,12 @@ state.dlSemaine ||= { ...state.dl };
 // Activité regroupée : un seul message par heure au maximum
 const attente = state.attente || { pages: {}, dl: {} };
 for (const p of nouvelles) { const x = attente.pages[p.path] ||= { n: 0, title: p.title }; x.n += p.n; }
-for (const a of nouveauxDl) attente.dl[a.repo] = (attente.dl[a.repo] || 0) + a.n;
+for (const a of nouveauxDl) attente.dl[a.cle] = (attente.dl[a.cle] || 0) + a.n;
 state.attente = attente;
 const enAttente = Object.keys(attente.pages).length + Object.keys(attente.dl).length;
 if (!premierPassage && enAttente && state.activiteHeure !== iso(hCour)) {
   const pg = Object.entries(attente.pages).map(([path, x]) => ({ path, title: x.title, n: x.n })).sort((a, b) => b.n - a.n);
-  const ds = apps.filter(a => attente.dl[a.repo]).map(a => ({ ...a, n: attente.dl[a.repo] })).sort((a, b) => b.n - a.n);
+  const ds = apps.filter(a => attente.dl[a.cle]).map(a => ({ ...a, n: attente.dl[a.cle] })).sort((a, b) => b.n - a.n);
   const visiteurs = pg.reduce((s, p) => s + p.n, 0);
   const fields = [];
   if (pg.length) fields.push({ name: `👀 ${nb(visiteurs)} visite${visiteurs > 1 ? 's' : ''}`, value: liste(pg.slice(0, 10), p => `**${p.n}** · ${lien(p)}`).slice(0, 1024) });
@@ -155,8 +156,9 @@ if (!premierPassage && enAttente && state.activiteHeure !== iso(hCour)) {
 // Nouvelles versions : annonce dès qu'une release sort sur GitHub (pas les anciennes)
 const notes = t => t.replace(/\r/g, '').replace(/^#{1,6}\s*(.+)$/gm, '**$1**').replace(/<!--[\s\S]*?-->/g, '').trim().slice(0, 1500) || 'Nouvelle version disponible.';
 if (state.versions) for (const a of apps) {
-  const v = versions[a.repo];
-  if (!v || state.versions[a.repo] === v.id || now - new Date(v.date) > 7 * 864e5) continue;
+  const v = versions[a.cle];
+  if (a.dossier && !state.versions[a.cle]) continue;        // appli qui vient d'arriver dans le dépôt commun : version déjà connue
+  if (!v || state.versions[a.cle] === v.id || now - new Date(v.date) > 7 * 864e5) continue;
   await discord({ embeds: [{ author: { name: 'Nouvelle version' }, title: `🚀 ${a.nom} ${v.tag}`.slice(0, 256), url: `${SITE}/${a.page}`, color: 0xe0262b,
     description: (v.titre && v.titre !== v.tag ? `**${v.titre}**\n\n` : '') + notes(v.corps),
     fields: [{ name: '⬇️ Télécharger', value: `[Page de l'appli](${SITE}/${a.page}) · [Voir sur GitHub](${v.url})` }],
@@ -169,7 +171,7 @@ const PALIERS = [10, 25, 50, 100, 150, 200, 250, 500, 750, 1000, 1500, 2000, 500
 const franchi = (x, y) => PALIERS.filter(p => x < p && y >= p).pop();
 const somme = o => Object.values(o).reduce((s, n) => s + n, 0);
 if (!premierPassage) {
-  const fetes = apps.map(a => ({ a, p: avant[a.repo] != null && franchi(avant[a.repo], dl[a.repo] ?? 0) })).filter(x => x.p)
+  const fetes = apps.map(a => ({ a, p: avant[a.cle] != null && franchi(avant[a.cle], dl[a.cle] ?? 0) })).filter(x => x.p)
     .map(({ a, p }) => `🎉 **${a.nom}** passe les **${nb(p)}** téléchargements !`);
   const pt = franchi(somme(avant), somme(state.dl));
   if (pt) fetes.push(`🏆 **${nb(pt)}** téléchargements au total sur toutes les applis !`);
@@ -195,13 +197,13 @@ for (const x of statsJour.slice(-2)) (x.hourly || []).forEach((n, h) => {
   if (`${p.year}-${p.month}-${p.day}` === jourParis) heures[+p.hour] += n;
 });
 const totalDl = Object.values(dl).reduce((s, n) => s + n, 0);
-const dlAuj = apps.reduce((s, a) => s + Math.max(0, (dl[a.repo] ?? 0) - (state.dlJour?.[a.repo] ?? dl[a.repo] ?? 0)), 0);
+const dlAuj = apps.reduce((s, a) => s + Math.max(0, (dl[a.cle] ?? 0) - (state.dlJour?.[a.cle] ?? dl[a.cle] ?? 0)), 0);
 const nomPage = p => p.path === '/' ? 'Accueil' : ((p.title || '').split(/\s+[·|–]\s+/)[0].replace(/MyBlackWhite/i, '').trim() || p.path);
 const donnees = {
   maj: paris(now),
   kpi: { v24, v24p, v7, v7p, v30, v30p, dl: totalDl, dlJour: dlAuj },
   jours, heures, heureCourante: +pNow.hour,
-  applis: apps.filter(a => dl[a.repo] != null).map(a => ({ nom: a.nom, n: dl[a.repo], jour: dl[a.repo] - (state.dlJour?.[a.repo] ?? dl[a.repo]) })).sort((a, b) => b.n - a.n),
+  applis: apps.filter(a => dl[a.cle] != null).map(a => ({ nom: a.nom, n: dl[a.cle], jour: dl[a.cle] - (state.dlJour?.[a.cle] ?? dl[a.cle]) })).sort((a, b) => b.n - a.n),
   pages: (top7 || []).map(p => ({ nom: nomPage(p), n: p.count })),
   refs: (refs || []).map(r => ({ nom: r.name || 'Accès direct', n: r.count })),
   pays: (pays || []).map(r => ({ nom: r.name || 'Inconnu', n: r.count })),
@@ -230,7 +232,7 @@ state.tableauHook = idHook(TABLEAU_WEBHOOK);
 const lundi = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', weekday: 'short' }).format(now) === 'Mon';
 if ((lundi && +pNow.hour >= 9 && state.bilan !== jourParis) || process.env.BILAN_FORCE) {
   const sem = jours.slice(-8, -1), prec = jours.slice(-15, -8);
-  const gagnes = apps.map(a => ({ nom: a.nom, n: Math.max(0, (dl[a.repo] ?? 0) - (state.dlSemaine?.[a.repo] ?? dl[a.repo] ?? 0)) })).sort((a, b) => b.n - a.n);
+  const gagnes = apps.map(a => ({ nom: a.nom, n: Math.max(0, (dl[a.cle] ?? 0) - (state.dlSemaine?.[a.cle] ?? dl[a.cle] ?? 0)) })).sort((a, b) => b.n - a.n);
   const jourCourt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const db = {
     periode: `${jourCourt(sem[0].day)} → ${jourCourt(sem[6].day)}`,

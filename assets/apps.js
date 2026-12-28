@@ -22,7 +22,7 @@ window.APPS = [
   forme: 'tel', ecran: '<img class="cap" src="assets/kalvessor/discussion.webp" alt="Discussion dans Kalvessor">'
 },
 {
-  id: 'stream-deck', tuto: 'tuto-vieux-telephone-stream-deck.html', repo: 'stream_deck', nom: 'Stream Deck', type: 'android', lang: 'Kotlin', a: '#22c55e', a2: '#06b6d4', telecharger: true,
+  id: 'stream-deck', tuto: 'tuto-vieux-telephone-stream-deck.html', repo: 'mes-applis', dossier: 'pc-et-materiel/stream-deck', apk: 'Deck-0.33.apk', nom: 'Stream Deck', type: 'android', lang: 'Kotlin', a: '#22c55e', a2: '#06b6d4', telecharger: true,
   court: "Transforme un vieux téléphone en Stream Deck pour ton PC Windows.",
   desc: "Branche un vieux téléphone Android en USB : il devient un panneau de boutons pour lancer tes jeux et applis, envoyer des raccourcis et suivre les performances du PC.",
   points: ["Boutons pour lancer jeux, applis et raccourcis clavier", "Pages de boutons rangées par catégorie", "Processeur, carte graphique et mémoire en direct", "Relié en USB, sans Wi-Fi"],
@@ -31,7 +31,7 @@ window.APPS = [
   <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 14px;flex:1">` + [['Steam', '#1b2838'], ['Minecraft', '#3f7a2e'], ['Fortnite', '#5b3fd6'], ['Discord', '#5865f2'], ['Spotify', '#1db954'], ['OBS', '#302e31'], ['Chrome', '#1a73e8'], ['VS Code', '#0e72c4'], ['Micro off', '#dc2626'], ['Capture', '#0891b2'], ['Ctrl+C', '#475569'], ['Veille', '#334155']].map(b => `<div style="aspect-ratio:1;border-radius:16px;background:linear-gradient(160deg,${b[1]},#0008);display:flex;align-items:flex-end;justify-content:center;padding:7px;font-size:10.5px;font-weight:700;box-shadow:inset 0 1px #ffffff30">${b[0]}</div>`).join('') + `</div>` + nav(['Jeux', 'Applis', 'Raccourcis', 'PC'], 0)
 },
 {
-  id: 'galerie', tuto: 'tuto-galerie-photo-android-editeur.html', repo: 'Galerie', nom: 'Galerie', type: 'android', lang: 'Kotlin', a: '#0ea5e9', a2: '#6366f1', telecharger: true,
+  id: 'galerie', tuto: 'tuto-galerie-photo-android-editeur.html', repo: 'mes-applis', dossier: 'android/medias-et-outils/galerie', nom: 'Galerie', type: 'android', lang: 'Kotlin', a: '#0ea5e9', a2: '#6366f1', telecharger: true,
   court: "Une galerie photo rapide et complète, avec un vrai éditeur.",
   desc: "Galerie range tes photos par jour, retrouve-les par album, date ou type, et les retouche avec des filtres et des courbes.",
   points: ["Chronologie par jour, de 2 à 8 colonnes", "Albums automatiques : favoris, captures, doublons…", "Éditeur avec filtres et courbes", "Carte des photos et capture d'image depuis une vidéo"],
@@ -53,7 +53,7 @@ window.APPS = [
     [['La dernière étoile', 'Ch. 14 / 20', '#e11d48', 1], ['Sous la pluie de Kyoto', 'Ch. 6 / ?', '#7c3aed', 1], ['Le Pacte des Marées', 'Ch. 31 / 31', '#0891b2', 0], ['Lettres à personne', 'Ch. 3 / 12', '#ca8a04', 0]].map(f => `<div style="padding:12px;border-radius:14px;background:#ffffff0b;border-left:3px solid ${f[2]}"><b style="font-size:13.5px">${f[0]}</b>${f[3] ? '<span style="float:right;font-size:9.5px;font-weight:800;background:#e11d48;padding:2px 7px;border-radius:8px">NOUVEAU</span>' : ''}<small style="display:block;color:#a1a1aa;font-size:11px;margin:3px 0 7px">${f[1]} · 4 200 mots</small><div class="m-barre"><i style="width:${30 + f[0].length * 2}%"></i></div></div>`).join('') + `</div>` + nav(['Accueil', 'Bibliothèque', 'Recherche', 'Compte'], 1)
 },
 {
-  id: 'mes-fanfics', repo: 'Mes-Fanfics', nom: 'Mes Fanfics', type: 'android', lang: 'JavaScript', a: '#ec4899', a2: '#8b5cf6',
+  id: 'mes-fanfics', repo: 'mes-applis', dossier: 'android/lecture/mes-fanfics', nom: 'Mes Fanfics', type: 'android', lang: 'JavaScript', a: '#ec4899', a2: '#8b5cf6',
   court: "Range les fanfics que tu aimes à partir de leurs liens.",
   desc: "Colle un lien AO3, FanFiction.net ou Wattpad : Mes Fanfics récupère le titre, l'auteur et le résumé, et te laisse tout ranger.",
   points: ["Ajout par simple lien", "AO3, FanFiction.net et Wattpad", "Étiquettes, notes et statut de lecture", "Tout reste sur le téléphone"],
@@ -61,14 +61,14 @@ window.APPS = [
     [['AO3', '#991b1b', 'Les jardins suspendus', 'Romance · terminée'], ['W', '#f97316', 'Nos étés à Saint-Malo', 'Amitié · en cours'], ['FF', '#1e3a8a', 'Le Gardien du Phare', 'Aventure · terminée'], ['AO3', '#991b1b', 'Mille et une nuits blanches', 'Mystère · en pause'], ['W', '#f97316', 'Café, 7 h 12', 'Tranche de vie · en cours']].map(f => it(f[0], f[1], f[2], f[3])).join('') + `</div><div class="m-fab">+</div>` + nav(['Toutes', 'À lire', 'Favoris', 'Étiquettes'])
 },
 {
-  id: 'pagivore', repo: 'pagivore', nom: 'Pagivore', type: 'web', lang: 'JavaScript', a: '#f43f5e', a2: '#f59e0b',
+  id: 'pagivore', repo: 'mes-applis', dossier: 'android/lecture/pagivore', nom: 'Pagivore', type: 'web', lang: 'JavaScript', a: '#f43f5e', a2: '#f59e0b',
   court: "Ta collection de BD et de mangas, sur le web et sur Android.",
   desc: "Pagivore range ta collection de BD et de mangas : les tomes que tu as, ceux que tu as lus et ceux qui manquent.",
   points: ["Collection de BD et de mangas", "Tomes lus, à lire et manquants", "Sur le web et en appli Android", "Publiée avec GitHub Pages"],
   forme: 'tel', ecran: st + `<div class="m-top">Ma collection</div><div class="m-pad"><div style="display:flex;gap:8px"><div style="flex:1;background:#ffffff0b;border-radius:12px;padding:9px"><b style="font-size:18px">148</b><small style="display:block;color:#a1a1aa;font-size:10px">tomes</small></div><div style="flex:1;background:#ffffff0b;border-radius:12px;padding:9px"><b style="font-size:18px">112</b><small style="display:block;color:#a1a1aa;font-size:10px">lus</small></div><div style="flex:1;background:#ffffff0b;border-radius:12px;padding:9px"><b style="font-size:18px">6</b><small style="display:block;color:#a1a1aa;font-size:10px">manquants</small></div></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">` + [['#f43f5e', '#4c0519', 'Ronin T.1'], ['#f59e0b', '#451a03', 'Ronin T.2'], ['#fb7185', '#4c0519', 'Ronin T.3'], ['#0ea5e9', '#0c4a6e', 'Pirates T.1'], ['#22d3ee', '#164e63', 'Pirates T.2'], ['#a3e635', '#1a2e05', 'Le Jardin'], ['#c084fc', '#3b0764', 'Étoiles T.1'], ['#e879f9', '#4a044e', 'Étoiles T.2'], ['#94a3b8', '#0f172a', 'Brume']].map((c, i) => `<div style="position:relative">${couv(...c)}${i % 4 !== 3 ? '<i style="position:absolute;top:5px;right:5px;width:16px;height:16px;border-radius:50%;background:#22c55e;font-style:normal;font-size:10px;display:grid;place-items:center">✓</i>' : ''}</div>`).join('') + `</div></div>` + nav(['Collection', 'À lire', 'Ajouter', 'Stats'])
 },
 {
-  id: 'manga-scan', repo: 'Manga-scan', nom: 'Manga Scan', type: 'web', lang: 'JavaScript', a: '#f97316', a2: '#ef4444', telecharger: true,
+  id: 'manga-scan', repo: 'mes-applis', dossier: 'android/lecture/manga-scan', nom: 'Manga Scan', type: 'web', lang: 'JavaScript', a: '#f97316', a2: '#ef4444', telecharger: true,
   court: "Un lecteur de manga qui récupère le catalogue depuis l'API publique de MangaDex.",
   desc: "Manga Scan affiche les mangas populaires, les dernières mises à jour et les mieux notés, avec un lecteur de chapitres et des favoris.",
   points: ["Catalogue : populaires, nouveautés, mieux notés", "Chapitres en français, anglais, espagnol…", "Fiche manga avec tags et chapitres", "Favoris et reprise de lecture"],
@@ -83,7 +83,9 @@ window.APPS = [
 }
 ];
 
-window.APPS.forEach(a => { if (a.repo) a.github = `https://github.com/${GH}/${a.repo}`; });
+// dossier : appli rangée dans un dépôt commun ; ses versions ont un tag « <nom du dossier>-… ».
+window.APPS.forEach(a => { if (a.repo) a.github = `https://github.com/${GH}/${a.repo}` + (a.dossier ? `/tree/main/${a.dossier}` : ''); });
+window.versionsDe = (a, l) => a.dossier ? l.filter(v => v.tag_name.startsWith(a.dossier.split('/').pop() + '-')) : l;
 window.TYPES = { android: 'Appli Android', web: 'Appli web', windows: 'Logiciel PC' };
 window.lienApp = a => a.page || `appli-${a.id}.html`;
 window.maquette = a => a.forme === 'fen'

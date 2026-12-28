@@ -19,13 +19,14 @@
   <div class="gh apparait" id="gh"></div>
 </div></section>
 <section style="padding-top:20px"><div class="l"><span class="sur">À voir aussi</span><h2>D'autres applis</h2><div class="grille" id="autres" style="margin-top:30px"></div></div></section>
-<script>window.ID="fanfichub"</script><script src="assets/apps.js?v=12b99c96"></script><script src="assets/site.js?v=173463f1"></script>
+<script>window.ID="fanfichub"</script><script src="assets/apps.js?v=ae78a3e5"></script><script src="assets/site.js?v=173463f1"></script>
 <script>
 const id = window.ID || new URLSearchParams(location.search).get('a');
 const A = APPS.find(x => x.id === id) || APPS[0];
 if (A.page || !window.ID) location.replace(lienApp(A) + location.hash);
 document.body.style.setProperty('--a', A.a); document.body.style.setProperty('--a2', A.a2);
-const API = `https://api.github.com/repos/${GH}/${A.repo}`;
+const API = `https://api.github.com/repos/${GH}/${A.repo}`, DEPOT = `https://github.com/${GH}/${A.repo}`;
+const DOS = A.dossier || '', SOUS = DOS && DOS + '/', HISTO = '/commits?per_page=30' + (DOS && '&path=' + DOS);
 
 document.getElementById('haut').innerHTML = `<div>
   <div class="ariane apparait"><a href="applis.html">Applis</a> / <a href="applis.html?t=${A.type}">${TYPES[A.type]}</a></div>
@@ -66,7 +67,7 @@ gh.innerHTML = `<div class="gh-tete"><span class="nom">${ICO.gh.replace('<svg', 
   <div class="onglets">${[['lisezmoi', 'Présentation'], ['fichiers', 'Fichiers'], ['versions', 'Versions'], ['histo', 'Historique']].map(o => `<button data-o="${o[0]}">${o[1]}<em id="n-${o[0]}" hidden></em></button>`).join('')}</div>
   <div class="gh-corps" id="corps"></div>`;
 const corps = document.getElementById('corps');
-const ONGLETS = { lisezmoi: lisezmoi, fichiers: () => dossier(''), versions: versions, histo: histo };
+const ONGLETS = { lisezmoi: lisezmoi, fichiers: () => dossier(DOS), versions: versions, histo: histo };
 function onglet(o) {
   gh.querySelectorAll('.onglets button').forEach(b => b.classList.toggle('ici', b.dataset.o === o));
   corps.innerHTML = '<div class="charge">Chargement depuis GitHub…</div>';
@@ -75,21 +76,22 @@ function onglet(o) {
 gh.querySelectorAll('.onglets button').forEach(b => b.onclick = () => onglet(b.dataset.o));
 document.querySelectorAll('[data-onglet]').forEach(b => b.addEventListener('click', () => onglet(b.dataset.onglet)));
 
-api('').then(r => {
+api('').then(async r => {
+  if (DOS) { r = { ...r, language: A.lang }; const c = await api(HISTO).catch(() => []); if (c[0]) r.pushed_at = c[0].commit.author.date; }
   document.getElementById('stats').innerHTML = [r.language, '★ ' + r.stargazers_count, r.license ? r.license.spdx_id : '', 'Mis à jour le ' + date(r.pushed_at)].filter(Boolean).map(esc).map(s => `<span>${s}</span>`).join('');
-  api('/releases?per_page=100').then(l => { const n = l.reduce((s, v) => s + (v.assets || []).reduce((x, f) => x + f.download_count, 0), 0); if (n) document.getElementById('stats').insertAdjacentHTML('afterbegin', `<span><b>${n.toLocaleString('fr-FR')}</b> téléchargements</span>`); }).catch(() => {});
+  api('/releases?per_page=100').then(l => { const n = versionsDe(A, l).reduce((s, v) => s + (v.assets || []).reduce((x, f) => x + f.download_count, 0), 0); if (n) document.getElementById('stats').insertAdjacentHTML('afterbegin', `<span><b>${n.toLocaleString('fr-FR')}</b> téléchargements</span>`); }).catch(() => {});
 }).catch(() => { });
-api('/releases?per_page=20').then(l => { const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
+api('/releases?per_page=100').then(l => { l = versionsDe(A, l).slice(0, 20); const n = document.getElementById('n-versions'); n.textContent = l.length; n.hidden = !l.length; }).catch(() => { });
 
 async function lisezmoi() {
   let h;
-  try { h = await api('/readme', true); } catch (e) { if (e.message == '404') { corps.innerHTML = `<p style="color:var(--d)">${esc(A.desc)}</p>`; return; } throw e; }
+  try { h = await api('/readme' + (DOS && '/' + DOS), true); } catch (e) { if (e.message == '404') { corps.innerHTML = `<p style="color:var(--d)">${esc(A.desc)}</p>`; return; } throw e; }
   const d = document.createElement('div'); d.innerHTML = h;
   d.querySelectorAll('script,style,iframe').forEach(x => x.remove());
   d.querySelectorAll('h1').forEach(x => { const h = document.createElement('h2'); h.innerHTML = x.innerHTML; x.replaceWith(h); });
-  const base = `https://raw.githubusercontent.com/${GH}/${A.repo}/HEAD/`;
+  const base = `https://raw.githubusercontent.com/${GH}/${A.repo}/HEAD/${SOUS}`;
   d.querySelectorAll('img').forEach(i => { const s = i.getAttribute('src') || ''; if (!/^(https?:|data:)/.test(s)) i.src = base + s.replace(/^\.?\//, ''); i.loading = 'lazy'; });
-  d.querySelectorAll('a[href]').forEach(a => { const s = a.getAttribute('href'); if (!/^(https?:|#|mailto:)/.test(s)) a.href = `${A.github}/blob/HEAD/${s.replace(/^\.?\//, '')}`; });
+  d.querySelectorAll('a[href]').forEach(a => { const s = a.getAttribute('href'); if (!/^(https?:|#|mailto:)/.test(s)) a.href = `${DEPOT}/blob/HEAD/${SOUS}${s.replace(/^\.?\//, '')}`; });
   corps.innerHTML = ''; d.className = 'lisezmoi'; corps.append(d);
 }
 async function dossier(chemin) {
@@ -100,8 +102,8 @@ async function dossier(chemin) {
   brancheAriane();
 }
 function filAriane(chemin) {
-  const p = chemin ? chemin.split('/') : [];
-  return `<div class="chemin"><button data-c="">${esc(A.repo)}</button>${p.map((x, i) => ` / <button data-c="${esc(p.slice(0, i + 1).join('/'))}">${esc(x)}</button>`).join('')}</div>`;
+  const r = chemin.slice(SOUS.length), p = r ? r.split('/') : [];
+  return `<div class="chemin"><button data-c="${esc(DOS)}">${esc(DOS.split('/').pop() || A.repo)}</button>${p.map((x, i) => ` / <button data-c="${esc(SOUS + p.slice(0, i + 1).join('/'))}">${esc(x)}</button>`).join('')}</div>`;
 }
 function brancheAriane() { corps.querySelectorAll('.chemin button').forEach(b => b.onclick = () => dossier(b.dataset.c).catch(e => corps.innerHTML = erreur(e))); }
 async function fichier(f) {
@@ -119,13 +121,14 @@ async function fichier(f) {
   document.getElementById('ret').onclick = () => dossier(dossierParent).catch(e => corps.innerHTML = erreur(e));
 }
 async function versions() {
-  const l = await api('/releases?per_page=20');
+  const l = versionsDe(A, await api('/releases?per_page=100')).slice(0, 20);
+  if (!l.length && A.apk) { corps.innerHTML = `<div class="versions"><div class="version"><h4>${esc(A.nom)}<em>Dernière version</em></h4><div class="btns"><a class="btn coul" href="${DEPOT}/raw/main/${SOUS}${A.apk}">${ICF.dl} ${esc(A.apk)}</a></div></div></div>`; return; }
   if (!l.length) { corps.innerHTML = `<p style="color:var(--d)">Pas encore de version à télécharger. ${A.site ? `Tu peux utiliser <a href="${A.site}" style="color:var(--t);text-decoration:underline">l'appli web</a>.` : 'Le code est dans l\'onglet Fichiers.'}</p>`; return; }
   corps.innerHTML = `<div class="versions">${l.map((v, i) => `<div class="version"><h4>${esc(v.name || v.tag_name)}${i === 0 ? '<em>Dernière version</em>' : ''}</h4><small>${esc(v.tag_name)} · ${date(v.published_at)}</small>${v.body ? `<p style="color:#d4d4d8;white-space:pre-line;margin:10px 0 0;font-size:14.5px">${esc(v.body.replace(/\*\*|__|`/g, '').slice(0, 600))}</p>` : ''}<div class="btns">${v.assets.sort((x, y) => /\.(apk|zip|exe|msi|aab)$/i.test(y.name) - /\.(apk|zip|exe|msi|aab)$/i.test(x.name)).map(f => `<a class="btn ${i === 0 ? 'coul' : ''}" href="${f.browser_download_url}">${ICF.dl} ${esc(f.name)} <small style="opacity:.75;font-weight:500">${taille(f.size)}</small></a>`).join('') || `<a class="btn" href="${v.html_url}">Voir sur GitHub</a>`}</div></div>`).join('')}</div>`;
 }
 async function histo() {
-  const l = await api('/commits?per_page=30');
-  corps.innerHTML = `<div class="histo">${l.map(c => `<a href="${c.html_url}"><code>${c.sha.slice(0, 7)}</code><b>${esc(c.commit.message.split('\n')[0])}</b><small>${date(c.commit.author.date)}</small></a>`).join('')}</div><div class="btns" style="margin-top:16px"><a class="btn" href="${A.github}/commits">Tout l'historique sur GitHub</a></div>`;
+  const l = await api(HISTO);
+  corps.innerHTML = `<div class="histo">${l.map(c => `<a href="${c.html_url}"><code>${c.sha.slice(0, 7)}</code><b>${esc(c.commit.message.split('\n')[0])}</b><small>${date(c.commit.author.date)}</small></a>`).join('')}</div><div class="btns" style="margin-top:16px"><a class="btn" href="${DEPOT}/commits${DOS && '/main/' + DOS}">Tout l'historique sur GitHub</a></div>`;
 }
 onglet(location.hash === '#versions' ? 'versions' : 'lisezmoi');
 </script>
