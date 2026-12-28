@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05080d">
+<title>Qbit Pilote</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Direction : cockpit de nuit. Fond presque noir, une seule couleur vive (cyan) qui "s'allume"
+   quand le robot répond, rouge réservé au danger. Les écrans du robot sont rendus en vraies LED. */
+:root{
+  --bg:#05080d; --bg2:#0a1018; --glass:rgba(18,28,40,.62); --glass2:rgba(26,40,56,.7);
+  --edge:rgba(120,200,255,.10); --edge2:rgba(120,200,255,.22);
+  --fg:#eaf4ff; --muted:#7b8fa6; --dim:#43546a;
+  --cyan:#3ef0d8; --cyan-ink:#00201c; --cyan-glow:rgba(62,240,216,.45);
+  --amber:#ffb547; --red:#ff4d5e; --red-glow:rgba(255,77,94,.5); --green:#5cf28c;
+  --f-ui:"Space Grotesk",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  --r:22px; color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--fg);font:15px/1.4 var(--f-ui);
+  background:
+    radial-gradient(900px 500px at 85% -10%,rgba(62,240,216,.13),transparent 60%),
+    radial-gradient(700px 600px at -20% 30%,rgba(90,120,255,.10),transparent 60%),
+    var(--bg);
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;
+  background-image:linear-gradient(rgba(120,200,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(120,200,255,.05) 1px,transparent 1px);
+  background-size:28px 28px;mask-image:linear-gradient(#000 0,transparent 75%)}
+header,main,nav{position:relative;z-index:1}
+button{font:inherit;color:inherit;background:var(--glass2);border:1px solid var(--edge);border-radius:14px;padding:12px 10px;cursor:pointer;touch-action:manipulation;user-select:none;transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4}
+button.on{background:linear-gradient(180deg,rgba(62,240,216,.25),rgba(62,240,216,.08));border-color:var(--cyan);box-shadow:0 0 0 1px rgba(62,240,216,.35) inset,0 0 22px -6px var(--cyan-glow)}
+.btn-cyan{background:var(--cyan);color:var(--cyan-ink);border-color:transparent;font-weight:700;box-shadow:0 8px 24px -8px var(--cyan-glow)}
+.btn-stop{background:linear-gradient(180deg,#ff6474,#e8364a);border-color:transparent;color:#fff;font-weight:700;letter-spacing:.12em;box-shadow:0 10px 26px -8px var(--red-glow)}
+input[type=text]{font:inherit;color:var(--fg);background:rgba(0,0,0,.35);border:1px solid var(--edge2);border-radius:14px;padding:13px 14px;min-width:0;flex:1;outline:none}
+input[type=text]:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(62,240,216,.15)}
+
+/* Curseurs */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--cyan) var(--p,50%),rgba(120,200,255,.14) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid var(--cyan);box-shadow:0 0 14px var(--cyan-glow)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(120,200,255,.14)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--cyan)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--cyan)}
+
+/* En-tête */
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;
+  background:linear-gradient(180deg,rgba(5,8,13,.95),rgba(5,8,13,.72));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--edge)}
+.avatar{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--edge2)}
+.avatar svg{width:30px;height:30px}
+.avatar .oeil{fill:var(--dim);transition:fill .3s}
+body.lie .avatar{border-color:rgba(62,240,216,.5);box-shadow:0 0 18px -4px var(--cyan-glow)}
+body.lie .avatar .oeil{fill:var(--cyan);animation:cligne 4s infinite}
+@keyframes cligne{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.avatar .oeil{transform-origin:center;transform-box:fill-box}
+.titre{flex:1;min-width:0}
+.titre b{display:block;font-size:18px;letter-spacing:.01em;line-height:1.1}
+.etat{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-family:var(--f-mono);margin-top:2px}
+.etat span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.point{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none;box-shadow:0 0 8px var(--red-glow)}
+.etat.ok .point{background:var(--green);box-shadow:0 0 10px var(--green);animation:pouls 2s infinite}
+.etat.attente .point{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pouls 1s infinite}
+@keyframes pouls{50%{opacity:.35}}
+#btnCo{padding:10px 14px;font-size:14px;border-radius:12px}
+#btnStop{padding:10px 12px;font-size:13px;border-radius:12px}
+
+main{padding:16px;max-width:560px;margin:0 auto}
+.avert{background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.45);color:#ffd79a;border-radius:16px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.carte{position:relative;background:var(--glass);border:1px solid var(--edge);border-radius:var(--r);padding:16px;margin-bottom:14px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 20px 40px -24px rgba(0,0,0,.8)}
+h2{margin:0 0 12px;font:700 11px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.18em;color:var(--muted);display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+.aide{color:var(--muted);font-size:13px;margin:10px 0 0}
+.grille{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.ligne{display:flex;gap:8px;align-items:center}
+.apparait{animation:apparait .35s ease both}
+@keyframes apparait{from{opacity:0;transform:translateY(8px)}}
+
+/* HUD : radar de distance + capteurs */
+.hud{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.radar{position:relative;width:100%;max-width:230px;aspect-ratio:2/1.08;margin:0 auto}
+.radar svg{width:100%;height:100%;overflow:visible}
+.radar .arc{fill:none;stroke:rgba(120,200,255,.12);stroke-width:1}
+.radar .balai{transform-origin:100px 100px;animation:balai 3.2s linear infinite;opacity:.0}
+body.lie .radar .balai{opacity:1}
+@keyframes balai{from{transform:rotate(-90deg)}to{transform:rotate(90deg)}}
+#blip{transition:transform .35s ease,fill .35s}
+.radar .val{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:700 24px/1 var(--f-mono);letter-spacing:-.02em;text-shadow:0 2px 10px #000}
+.radar .val small{font-size:12px;color:var(--muted);margin-left:2px}
+.capteurs{display:flex;flex-direction:column;gap:8px;min-width:112px}
+.puce{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(0,0,0,.28);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}
+.puce small{color:var(--muted);font:500 10px/1 var(--f-mono);text-transform:uppercase;letter-spacing:.1em}
+.puce b{font:700 14px/1 var(--f-mono)}
+.ir{display:flex;gap:5px}
+.ir i{width:14px;height:14px;border-radius:4px;background:rgba(120,200,255,.12);transition:.2s}
+.ir i.vu{background:var(--red);box-shadow:0 0 10px var(--red-glow)}
+.bande{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--edge);font:500 12px/1 var(--f-mono);color:var(--muted)}
+#direct.vif{color:var(--green)}
+#direct.attend{color:var(--amber)}
+
+/* Joystick */
+.joy-zone{display:flex;flex-direction:column;align-items:center}
+.joy{position:relative;width:min(76vw,300px);aspect-ratio:1;border-radius:50%;touch-action:none;
+  background:radial-gradient(circle at 50% 50%,rgba(62,240,216,.07),transparent 62%),radial-gradient(circle,#0c141e 0 64%,#08101a 65%);
+  border:1px solid var(--edge2);box-shadow:0 0 0 10px rgba(120,200,255,.03),0 30px 60px -30px #000 inset}
+.joy svg.gril{position:absolute;inset:0;width:100%;height:100%}
+.joy svg.gril circle,.joy svg.gril line{stroke:rgba(120,200,255,.10);fill:none}
+.joy .chev{position:absolute;color:var(--dim);font:700 11px/1 var(--f-mono);letter-spacing:.12em;transition:color .2s}
+.joy .chev.n{top:9%;left:50%;transform:translateX(-50%)}
+.joy .chev.s{bottom:9%;left:50%;transform:translateX(-50%)}
+.joy .chev.o{left:7%;top:50%;transform:translateY(-50%)}
+.joy .chev.e{right:7%;top:50%;transform:translateY(-50%)}
+.joy.actif .chev{color:var(--muted)}
+#vecteur{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#vecteur line{stroke:var(--cyan);stroke-width:2;stroke-linecap:round;opacity:.0;filter:drop-shadow(0 0 4px var(--cyan))}
+.joy.actif #vecteur line{opacity:.8}
+.knob{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;margin:-15% 0 0 -15%;border-radius:50%;z-index:2;transition:transform .18s cubic-bezier(.3,1.6,.5,1);
+  background:radial-gradient(circle at 35% 30%,#b9fff4,var(--cyan) 42%,#13a894 100%);
+  box-shadow:0 0 0 6px rgba(62,240,216,.12),0 10px 30px rgba(62,240,216,.45),0 -3px 8px rgba(0,0,0,.35) inset}
+.knob::after{content:"";position:absolute;inset:30%;border-radius:50%;border:2px solid rgba(0,32,28,.35)}
+.joy.actif .knob{transition:none;box-shadow:0 0 0 10px rgba(62,240,216,.16),0 0 40px rgba(62,240,216,.7)}
+.vitesse{width:100%;margin-top:16px}
+.vitesse .tete{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
+.vitesse .tete b{font:700 20px/1 var(--f-mono);color:var(--fg)}
+.actions{display:grid;grid-template-columns:1fr 1.2fr;gap:10px;width:100%;margin-top:12px}
+.actions button{padding:15px 10px}
+
+/* Modes */
+.mode{display:flex;align-items:center;gap:12px;text-align:left;padding:14px 12px;border-radius:18px}
+.mode .ico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.3);border:1px solid var(--edge)}
+.mode .ico svg{width:22px;height:22px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mode b{display:block;font-size:15px}
+.mode small{color:var(--muted);font-size:12px}
+.mode.on .ico{border-color:var(--cyan);box-shadow:0 0 14px -2px var(--cyan-glow)}
+.mode.on .ico svg{stroke:var(--cyan)}
+.compteur{display:flex;align-items:center;gap:14px}
+.compteur .gros{font:700 40px/1 var(--f-mono);min-width:64px;text-align:center;text-shadow:0 0 18px rgba(255,77,94,.35)}
+
+/* Émotions : vraies LED */
+.emo{display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 4px 10px;border-radius:16px}
+.mx{display:grid;grid-template-columns:repeat(5,7px);gap:3px;padding:6px;border-radius:8px;background:#06090d}
+.mx i{width:7px;height:7px;border-radius:50%;background:#1b232c}
+.mx i.l{background:#ff5a3c;box-shadow:0 0 5px #ff5a3c,0 0 1px #ffd2c4 inset}
+.emo small{font-size:11px;color:var(--muted)}
+.emo:active .mx i.l{background:#ffd1c2}
+.puces{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.puces button{padding:8px 13px;font-size:13px;border-radius:999px;background:rgba(0,0,0,.25)}
+.spectacle button{padding:14px 6px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.spectacle svg{width:22px;height:22px;stroke:var(--cyan);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#btnRec.on{background:linear-gradient(180deg,rgba(255,77,94,.3),rgba(255,77,94,.1));border-color:var(--red);box-shadow:0 0 22px -6px var(--red-glow)}
+#btnRec.on::before{content:"● ";color:var(--red);animation:pouls 1s infinite}
+
+/* Réglages */
+.interr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--edge);cursor:pointer}
+.interr:first-child{border-top:0}
+.interr input{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:13px;background:rgba(120,200,255,.14);position:relative;flex:none;cursor:pointer;transition:.2s}
+.interr input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#cfe0f0;transition:.2s}
+.interr input:checked{background:var(--cyan);box-shadow:0 0 14px -2px var(--cyan-glow)}
+.interr input:checked::after{left:23px;background:#fff}
+.reglage{display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.reglage b{font:700 15px/1 var(--f-mono)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:rgba(0,0,0,.28);border:1px solid var(--edge);border-radius:14px;padding:10px}
+.stats small{display:block;color:var(--muted);font:500 10px/1.2 var(--f-mono);text-transform:uppercase;letter-spacing:.1em}
+.stats b{font:700 20px/1.3 var(--f-mono)}
+pre{margin:0;max-height:220px;overflow:auto;font:11.5px/1.5 var(--f-mono);color:var(--muted);white-space:pre-wrap;background:rgba(0,0,0,.3);border-radius:12px;padding:10px}
+
+/* Barre du bas flottante */
+nav{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:6;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:0 auto;
+  padding:6px;border-radius:22px;background:rgba(12,18,26,.82);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--edge2);box-shadow:0 18px 40px -12px #000}
+nav button{background:none;border:0;border-radius:16px;padding:9px 2px 7px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:4px}
+nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--cyan);background:rgba(62,240,216,.1);box-shadow:none}
+nav button.on svg{filter:drop-shadow(0 0 6px var(--cyan-glow))}
+
+/* Alerte gardien */
+.alerte{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;
+  background:radial-gradient(circle,rgba(255,77,94,.55),rgba(60,0,8,.96) 70%);animation:alarme .6s infinite alternate}
+@keyframes alarme{to{background:radial-gradient(circle,rgba(255,77,94,.25),rgba(30,0,4,.96) 70%)}}
+.alerte b{font:700 30px/1.1 var(--f-ui);letter-spacing:.06em}
+.alerte .sirene{width:84px;height:84px;border-radius:50%;background:var(--red);box-shadow:0 0 60px 10px var(--red-glow)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="avatar" aria-hidden="true">
+    <svg viewBox="0 0 32 32"><rect x="5" y="8" width="22" height="17" rx="5" fill="#16222f" stroke="rgba(120,200,255,.35)"/><line x1="16" y1="8" x2="16" y2="4" stroke="rgba(120,200,255,.5)" stroke-width="2"/><circle cx="16" cy="3.5" r="2" fill="#ff5a3c"/><rect class="oeil" x="10" y="14" width="4" height="5" rx="2"/><rect class="oeil" x="18" y="14" width="4" height="5" rx="2"/></svg>
+  </div>
+  <div class="titre">
+    <b>Qbit Pilote</b>
+    <div class="etat" id="etat"><i class="point"></i><span>Déconnecté</span></div>
+  </div>
+  <button id="btnStop" class="btn-stop" hidden>STOP</button>
+  <button id="btnCo" class="btn-cyan">Connecter</button>
+</header>
+
+<main>
+  <div class="avert" id="avert" hidden></div>
+
+  <!-- PILOTER -->
+  <section data-onglet="piloter" class="apparait">
+    <div class="carte">
+      <h2>Capteurs</h2>
+      <div class="hud">
+        <div class="radar">
+          <svg viewBox="0 0 200 108" aria-hidden="true">
+            <defs>
+              <linearGradient id="gBalai" x1="0" x2="1"><stop offset="0" stop-color="#3ef0d8" stop-opacity="0"/><stop offset="1" stop-color="#3ef0d8" stop-opacity=".35"/></linearGradient>
+            </defs>
+            <path class="arc" d="M10 100 A90 90 0 0 1 190 100"/>
+            <path class="arc" d="M40 100 A60 60 0 0 1 160 100"/>
+            <path class="arc" d="M70 100 A30 30 0 0 1 130 100"/>
+            <line class="arc" x1="100" y1="100" x2="100" y2="10"/>
+            <line class="arc" x1="10" y1="100" x2="190" y2="100"/>
+            <g class="balai"><path d="M100 100 L100 10 A90 90 0 0 1 131 15.5 Z" fill="url(#gBalai)"/></g>
+            <circle id="blip" cx="100" cy="100" r="6" fill="#43546a" opacity="0"/>
+          </svg>
+          <div class="val"><span id="tDist">--</span></div>
+        </div>
+        <div class="capteurs">
+          <div class="puce"><small>Obstacle</small><span class="ir"><i id="irG"></i><i id="irD"></i></span></div>
+          <div class="puce"><small>Temp.</small><b id="tTemp">--</b></div>
+          <div class="puce"><small>Batt.</small><b id="tBat">--</b></div>
+        </div>
+      </div>
+      <div class="bande"><span id="direct">Pas connecté</span><span id="modeTxt">--</span></div>
+    </div>
+
+    <div class="carte joy-zone">
+      <div class="joy" id="joy">
+        <svg class="gril" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="33"/><circle cx="50" cy="50" r="17"/><line x1="50" y1="6" x2="50" y2="94"/><line x1="6" y1="50" x2="94" y2="50"/></svg>
+        <svg id="vecteur" viewBox="0 0 100 100" aria-hidden="true"><line id="vLigne" x1="50" y1="50" x2="50" y2="50"/></svg>
+        <span class="chev n">AVANT</span><span class="chev s">ARRIÈRE</span><span class="chev o">◀</span><span class="chev e">▶</span>
+        <div class="knob" id="knob"></div>
+      </div>
+      <div class="vitesse">
+        <div class="tete"><span>Vitesse</span><b id="vitTxt">50</b></div>
+        <input type="range" id="vit" min="20" max="100" step="5" value="50" aria-label="Vitesse">
+      </div>
+      <div class="actions">
+        <button id="btnTilt">Pencher le tél.</button>
+        <button id="btnStop2" class="btn-stop">STOP</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODES -->
+  <section data-onglet="modes" hidden>
+    <div class="carte">
+      <h2>Modes automatiques</h2>
+      <div class="grille" style="grid-template-columns:1fr">
+        <button class="mode" data-mode="0"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><span><b>Manuel</b><small>Tu pilotes avec le joystick</small></span></button>
+        <button class="mode" data-mode="1"><span class="ico"><svg viewBox="0 0 24 24"><path d="M5 11c0-3 2-6 7-6s7 3 7 6-2 8-7 8-7-5-7-8z"/><path d="M9 11h.01M15 11h.01M10 15c1 1 3 1 4 0"/></svg></span><span><b>Animal</b><small>Suit ta main comme un chiot</small></span></button>
+        <button class="mode" data-mode="2"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/></svg></span><span><b>Gardien</b><small>Surveille et donne l'alerte</small></span></button>
+        <button class="mode" data-mode="4"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><span><b>Explorateur</b><small>Roule seul et évite les murs</small></span></button>
+        <button class="mode" data-mode="3"><span class="ico"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18c0-4 3-7 6-7s6 3 6 7M12 11V8M10 6h4"/></svg></span><span><b>Majordome</b><small>Arrive, salue et dit bonjour</small></span></button>
+      </div>
+    </div>
+    <div class="carte">
+      <h2>Gardien</h2>
+      <div class="compteur"><div class="gros" id="tIntr">0</div><div style="flex:1;color:var(--muted);font-size:13px">intrusions détectées. Le téléphone vibre et sonne à chaque passage.</div></div>
+      <button id="btnZero" style="width:100%;margin-top:12px">Remettre le compteur à 0</button>
+    </div>
+  </section>
+
+  <!-- SHOW -->
+  <section data-onglet="show" hidden>
+    <div class="carte">
+      <h2>Émotions</h2>
+      <div class="grille g4" id="emos"></div>
+    </div>
+    <div class="carte">
+      <h2>Message</h2>
+      <form class="ligne" id="fTxt">
+        <input type="text" id="txt" maxlength="30" placeholder="Écris un message..." autocomplete="off">
+        <button class="btn-cyan">Afficher</button>
+      </form>
+      <div class="puces" id="puces"></div>
+    </div>
+    <div class="carte">
+      <h2>Spectacle</h2>
+      <div class="grille g4 spectacle">
+        <button data-cmd="B"><svg viewBox="0 0 24 24"><path d="M12 4v6M8 14c0-2 2-4 4-4s4 2 4 4v6H8z"/></svg>Révérence</button>
+        <button data-cmd="D,0"><svg viewBox="0 0 24 24"><path d="M4 12h16M7 8l-3 4 3 4M17 8l3 4-3 4"/></svg>Balance</button>
+        <button data-cmd="D,1"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg>Toupie</button>
+        <button data-cmd="D,2"><svg viewBox="0 0 24 24"><path d="M4 18l4-12 4 12 4-12 4 12"/></svg>Zigzag</button>
+      </div>
+    </div>
+    <div class="carte">
+      <h2>Chorégraphie</h2>
+      <div class="grille g3">
+        <button id="btnRec">Enregistrer</button>
+        <button id="btnPlay">Rejouer</button>
+        <button id="btnLoop">En boucle</button>
+      </div>
+      <p class="aide" id="recInfo"></p>
+    </div>
+  </section>
+
+  <!-- REGLAGES -->
+  <section data-onglet="reglages" hidden>
+    <div class="carte">
+      <h2>Régler les roues</h2>
+      <p class="aide" style="margin:0 0 12px">Appuie sur un test et regarde le robot. Si la mauvaise roue tourne, active « Échanger ». Si une roue tourne vers l'arrière, active son inversion.</p>
+      <div class="grille g3">
+        <button data-test="g">Roue gauche</button>
+        <button data-test="d">Roue droite</button>
+        <button data-test="a">Tout droit</button>
+      </div>
+      <div style="margin-top:8px">
+        <label class="interr">Échanger gauche et droite <input type="checkbox" id="optSwap"></label>
+        <label class="interr">Inverser la roue gauche <input type="checkbox" id="optInvG"></label>
+        <label class="interr">Inverser la roue droite <input type="checkbox" id="optInvD"></label>
+      </div>
+    </div>
+    <div class="carte">
+      <h2>Trajectoire</h2>
+      <div class="reglage"><span>Correction</span><b id="trimTxt">0</b></div>
+      <input type="range" id="optTrim" min="-30" max="30" step="2" value="0" aria-label="Correction de trajectoire">
+      <p class="aide" style="margin-top:2px">Si le robot tire d'un côté en allant tout droit, pousse ce curseur vers l'autre côté.</p>
+      <div class="reglage" style="margin-top:14px"><span>Force des virages</span><b><span id="sensTxt">60</span> %</b></div>
+      <input type="range" id="optSens" min="30" max="100" step="5" value="60" aria-label="Force des virages">
+    </div>
+    <div class="carte">
+      <h2>Liaison</h2>
+      <div class="stats">
+        <div><small>Reçues par le robot</small><b id="tCmd">--</b></div>
+        <div><small>Envoyées</small><b id="tEnv">0</b></div>
+      </div>
+      <h2 style="margin-top:16px">Journal</h2>
+      <pre id="journal"></pre>
+    </div>
+  </section>
+</main>
+
+<nav id="nav">
+  <button data-vers="piloter" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Piloter</button>
+  <button data-vers="modes"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V3M9 13h.01M15 13h.01"/></svg>Modes</button>
+  <button data-vers="show"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Show</button>
+  <button data-vers="reglages"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Réglages</button>
+</nav>
+
+<div class="alerte" id="alerte" hidden>
+  <div class="sirene"></div>
+  <b>INTRUS DÉTECTÉ</b>
+  <div id="alerteTxt"></div>
+  <button id="alerteOk" class="btn-cyan" style="min-width:170px">OK</button>
+</div>
+
+<script>
+(() => {
+"use strict";
+const UART = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+const $ = (id) => document.getElementById(id);
+const MODES = { 0: "Manuel", 1: "Animal", 2: "Gardien", 3: "Majordome", 4: "Explorateur" };
+
+// ---------- Réglages mémorisés sur le téléphone ----------
+const REG = { optSwap: false, optInvG: false, optInvD: true, optTrim: 0, optSens: 60, vit: 50 };
+try { Object.assign(REG, JSON.parse(localStorage.getItem("qbitReglages") || "{}")); } catch (e) {}
+function ecrireReg(){ try { localStorage.setItem("qbitReglages", JSON.stringify(REG)); } catch (e) {} }
+function remplir(el){ el.style.setProperty("--p", ((el.value - el.min) / (el.max - el.min) * 100) + "%"); }
+function afficherReg(){
+  for (const k of ["optSwap", "optInvG", "optInvD"]) $(k).checked = !!REG[k];
+  $("optTrim").value = REG.optTrim; $("trimTxt").textContent = (REG.optTrim > 0 ? "+" : "") + REG.optTrim;
+  $("optSens").value = REG.optSens; $("sensTxt").textContent = REG.optSens;
+  $("vit").value = REG.vit; $("vitTxt").textContent = REG.vit;
+  document.querySelectorAll("input[type=range]").forEach(remplir);
+}
+afficherReg();
+for (const k of ["optSwap", "optInvG", "optInvD"]) $(k).onchange = () => { REG[k] = $(k).checked; ecrireReg(); };
+for (const k of ["optTrim", "optSens", "vit"]) $(k).oninput = () => { REG[k] = +$(k).value; ecrireReg(); afficherReg(); };
+
+// ---------- Journal ----------
+function log(t){ const j = $("journal"); j.textContent = (new Date().toLocaleTimeString() + "  " + t + "\n" + j.textContent).slice(0, 4000); }
+function avert(t){ $("avert").textContent = t; $("avert").hidden = !t; }
+
+// ---------- Onglets ----------
+function onglet(nom){
+  document.querySelectorAll("[data-onglet]").forEach(s => {
+    const vis = s.dataset.onglet === nom;
+    s.hidden = !vis;
+    if (vis) { s.classList.remove("apparait"); void s.offsetWidth; s.classList.add("apparait"); }
+  });
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.vers === nom));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("#nav button").forEach(b => b.onclick = () => onglet(b.dataset.vers));
+
+// ---------- Bluetooth ----------
+let device = null, rx = null, tx = null, connecte = false;
+let file = [], envoiEnCours = false, dernierM = null, rxBuf = "", nbEnv = 0;
+let derniereDonnee = 0, deconnexionVoulue = false, reconnexionEnCours = false;
+const attendre = (ms) => new Promise(r => setTimeout(r, ms));
+
+if (!("bluetooth" in navigator)) {
+  avert("Ce navigateur ne gère pas le Bluetooth. Ouvre cette page dans Chrome sur Android.");
+  $("btnCo").disabled = true;
+}
+
+function setEtat(ok, txt, attente){
+  connecte = ok;
+  document.body.classList.toggle("lie", ok);
+  $("etat").classList.toggle("ok", ok);
+  $("etat").classList.toggle("attente", !!attente);
+  $("etat").querySelector("span").textContent = txt;
+  $("btnCo").textContent = ok ? "Quitter" : "Connecter";
+  $("btnCo").classList.toggle("btn-cyan", !ok);
+  $("btnStop").hidden = !ok;
+}
+function delai(p, ms, etape){ return Promise.race([p, new Promise((_, non) => setTimeout(() => non(new Error("pas de réponse (" + etape + ")")), ms))]); }
+
+function surDonnees(e){ recevoir(new TextDecoder().decode(e.target.value)); }
+async function ouvrirLiaison(){
+  setEtat(false, "Connexion...", true);
+  const serveur = await delai(device.gatt.connect(), 12000, "connexion");
+  const service = await delai(serveur.getPrimaryService(UART), 10000, "service UART");
+  rx = tx = null;
+  for (const c of await delai(service.getCharacteristics(), 8000, "canaux")) {
+    log("Canal " + c.uuid.slice(4, 8) + " : " + ["write", "writeWithoutResponse", "notify", "indicate"].filter(k => c.properties[k]).join(" "));
+    if (c.properties.write || c.properties.writeWithoutResponse) rx = c;
+    if (c.properties.indicate || c.properties.notify) tx = c;
+  }
+  if (!rx || !tx) throw new Error("canaux UART introuvables");
+  tx.removeEventListener("characteristicvaluechanged", surDonnees);
+  tx.addEventListener("characteristicvaluechanged", surDonnees);
+  await delai(tx.startNotifications(), 8000, "abonnement");
+  rxBuf = ""; derniereDonnee = 0;
+  setEtat(true, device.name ? device.name.replace("BBC micro:bit ", "Qbit ") : "Connecté");
+  avert("");
+}
+
+async function connecter(){
+  if (connecte && device) { deconnexionVoulue = true; toutArreter(); setTimeout(() => device.gatt.disconnect(), 200); return; }
+  deconnexionVoulue = false;
+  try {
+    setEtat(false, "Recherche...", true);
+    device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "BBC micro:bit" }], optionalServices: [UART] });
+    device.removeEventListener("gattserverdisconnected", surDeconnexion);
+    device.addEventListener("gattserverdisconnected", surDeconnexion);
+    log("Robot choisi : " + (device.name || "?"));
+  } catch (err) {
+    setEtat(false, "Déconnecté");
+    if (err && err.name !== "NotFoundError") avert("Recherche impossible : " + err.message);
+    return;
+  }
+  for (let essai = 1; essai <= 3; essai++) {
+    try {
+      if (essai > 1) { try { device.gatt.disconnect(); } catch (e) {} await attendre(1500); }
+      await ouvrirLiaison();
+      log("Connecté");
+      return;
+    } catch (err) { log("Essai " + essai + " raté : " + (err && err.message)); }
+  }
+  try { device.gatt.disconnect(); } catch (e) {}
+  setEtat(false, "Déconnecté");
+  avert("Connexion impossible. Éteins puis rallume le robot (attends le carré sur l'écran), puis réessaie.");
+}
+
+async function surDeconnexion(){
+  const etait = connecte;
+  setEtat(false, "Déconnecté"); rx = tx = null; file = []; dernierM = null;
+  arreterJoy();
+  if (!etait) return;
+  log("Robot déconnecté");
+  if (deconnexionVoulue || reconnexionEnCours || !device) return;
+  reconnexionEnCours = true;
+  for (let essai = 1; essai <= 5; essai++) {
+    setEtat(false, "Reconnexion " + essai + "/5", true);
+    await attendre(2000);
+    try { await ouvrirLiaison(); log("Reconnecté"); reconnexionEnCours = false; return; }
+    catch (err) { log("Reconnexion ratée : " + (err && err.message)); }
+  }
+  reconnexionEnCours = false;
+  setEtat(false, "Déconnecté");
+  avert("Le robot ne répond plus. Si son écran montre un losange puis un carré, il a redémarré : reconnecte-toi.");
+}
+
+// Une seule écriture à la fois ; pour les moteurs on ne garde que la dernière consigne
+function envoyer(cmd){
+  if (enregistrement) enregistrement.push([performance.now() - enregistrement.t0, cmd]);
+  if (!connecte || !rx) return;
+  if (cmd.startsWith("M,")) dernierM = cmd; else file.push(cmd);
+  pomper();
+}
+async function pomper(){
+  if (envoiEnCours) return;
+  envoiEnCours = true;
+  try {
+    while (connecte && rx && (file.length || dernierM)) {
+      let cmd;
+      if (file.length) cmd = file.shift(); else { cmd = dernierM; dernierM = null; }
+      const octets = new TextEncoder().encode(cmd + "\n");
+      for (let i = 0; i < octets.length; i += 20) {
+        const m = octets.slice(i, i + 20);
+        if (rx.properties.writeWithoutResponse && rx.writeValueWithoutResponse) await rx.writeValueWithoutResponse(m);
+        else await rx.writeValue(m);
+      }
+      nbEnv++; $("tEnv").textContent = nbEnv;
+    }
+  } catch (err) { log("Erreur d'envoi : " + err.message); }
+  envoiEnCours = false;
+}
+
+// ---------- Infos reçues du robot ----------
+// I,distance,obstacles(2 chiffres),temperature,mode   N,intrusions,commandes recues,tension
+let intrusionsVues = -1;
+function radar(d){
+  const blip = $("blip");
+  if (!(d > 0)) { blip.setAttribute("opacity", 0); $("tDist").innerHTML = "--"; return; }
+  blip.setAttribute("opacity", 1);
+  const r = Math.min(90, d / 150 * 90);
+  blip.setAttribute("cy", 100 - r);
+  blip.style.fill = d < 20 ? "var(--red)" : d < 50 ? "var(--amber)" : "var(--cyan)";
+  $("tDist").innerHTML = d + "<small>cm</small>";
+}
+function recevoir(t){
+  rxBuf += t;
+  if (rxBuf.length > 400) rxBuf = "";
+  let i;
+  while ((i = rxBuf.indexOf("\n")) >= 0) {
+    const ligne = rxBuf.slice(0, i).trim(); rxBuf = rxBuf.slice(i + 1);
+    if (!ligne) continue;
+    if (!derniereDonnee) log("Premières infos du robot : " + ligne);
+    derniereDonnee = performance.now();
+    const p = ligne.split(",");
+    if (p[0] === "I" && p.length >= 5) {
+      radar(+p[1]);
+      const o = p[2] || "00";
+      $("irG").classList.toggle("vu", o[0] === "1");
+      $("irD").classList.toggle("vu", o[1] === "1");
+      $("tTemp").textContent = p[3] + "°";
+      const m = +p[4];
+      $("modeTxt").textContent = (MODES[m] || m).toUpperCase();
+      surlignerMode(m);
+    } else if (p[0] === "N" && p.length >= 4) {
+      const n = +p[1];
+      $("tIntr").textContent = n;
+      if (intrusionsVues >= 0 && n > intrusionsVues) alerte(n);
+      intrusionsVues = n;
+      $("tCmd").textContent = p[2];
+      const mv = +p[3];
+      $("tBat").textContent = mv > 0 ? (mv >= 1000 ? (mv / 1000).toFixed(1) + "V" : String(mv)) : "--";
+    }
+  }
+}
+setInterval(() => {
+  const el = $("direct");
+  el.classList.remove("vif", "attend");
+  if (!connecte) { el.textContent = "Pas connecté"; return; }
+  if (!derniereDonnee) { el.textContent = "En attente du robot..."; el.classList.add("attend"); return; }
+  const s = (performance.now() - derniereDonnee) / 1000;
+  if (s < 2.5) { el.textContent = "● En direct"; el.classList.add("vif"); }
+  else { el.textContent = "Silence depuis " + Math.round(s) + " s"; el.classList.add("attend"); }
+}, 500);
+
+// ---------- Alerte gardien ----------
+let audio = null;
+function bip(){
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    for (let k = 0; k < 4; k++) {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = "square"; o.frequency.value = k % 2 ? 660 : 990; g.gain.value = 0.15;
+      o.connect(g); g.connect(audio.destination);
+      o.start(audio.currentTime + k * 0.22); o.stop(audio.currentTime + k * 0.22 + 0.18);
+    }
+  } catch (e) {}
+}
+function alerte(n){
+  $("alerteTxt").textContent = "Intrusion n°" + n;
+  $("alerte").hidden = false;
+  if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
+  bip(); log("Alerte gardien : intrusion n°" + n);
+}
+$("alerteOk").onclick = () => { $("alerte").hidden = true; };
+
+// ---------- Moteurs : avant/virage vers roues gauche/droite, puis réglages ----------
+function regler(g, d){
+  if (REG.optSwap) [g, d] = [d, g];
+  if (REG.optInvG) g = -g;
+  if (REG.optInvD) d = -d;
+  g = Math.max(-100, Math.min(100, Math.round(g))); d = Math.max(-100, Math.min(100, Math.round(d)));
+  return "M," + g + "," + d;
+}
+function moteurs(avant, tourne, vitesse){
+  const v = vitesse || REG.vit, k = REG.optSens / 100;
+  let g = (avant + tourne * k) * v, d = (avant - tourne * k) * v;
+  const t = REG.optTrim / 100;
+  if (t > 0) d *= 1 - t; else if (t < 0) g *= 1 + t;
+  return regler(g, d);
+}
+
+// ---------- Joystick (la consigne est répétée tant qu'on touche) ----------
+const joy = $("joy"), knob = $("knob");
+let joyActif = false, consigne = "M,0,0", entretien = null;
+function joyBouge(e){
+  const r = joy.getBoundingClientRect();
+  let x = (e.clientX - r.left - r.width / 2) / (r.width / 2);
+  let y = (e.clientY - r.top - r.height / 2) / (r.height / 2);
+  const n = Math.hypot(x, y); if (n > 1) { x /= n; y /= n; }
+  knob.style.transform = `translate(${x * r.width * 0.35}px,${y * r.height * 0.35}px)`;
+  $("vLigne").setAttribute("x2", 50 + x * 35); $("vLigne").setAttribute("y2", 50 + y * 35);
+  const zone = (v) => Math.abs(v) < 0.15 ? 0 : (v - Math.sign(v) * 0.15) / 0.85;
+  consigne = moteurs(zone(-y), zone(x));
+}
+function demarrerEntretien(){
+  if (entretien) return;
+  envoyer(consigne);
+  entretien = setInterval(() => envoyer(consigne), 300);
+}
+function arreterJoy(){
+  joyActif = false; joy.classList.remove("actif"); knob.style.transform = "";
+  $("vLigne").setAttribute("x2", 50); $("vLigne").setAttribute("y2", 50);
+  clearInterval(entretien); entretien = null; consigne = "M,0,0";
+}
+joy.addEventListener("pointerdown", (e) => {
+  if (tilt) return;
+  joyActif = true; joy.classList.add("actif"); joy.setPointerCapture(e.pointerId); joyBouge(e); demarrerEntretien();
+  if (navigator.vibrate) navigator.vibrate(8);
+});
+joy.addEventListener("pointermove", (e) => { if (joyActif) joyBouge(e); });
+const joyFin = () => { if (!joyActif) return; arreterJoy(); envoyer("M,0,0"); };
+joy.addEventListener("pointerup", joyFin); joy.addEventListener("pointercancel", joyFin);
+
+// ---------- Pencher le téléphone ----------
+let tilt = false, zero = null;
+window.addEventListener("deviceorientation", (e) => {
+  if (!tilt || e.beta == null) return;
+  if (!zero) zero = { b: e.beta, g: e.gamma };
+  const zone = (v) => Math.abs(v) < 0.15 ? 0 : Math.max(-1, Math.min(1, v));
+  const av = zone(-(e.beta - zero.b) / 30), to = zone((e.gamma - zero.g) / 30);
+  const r = joy.getBoundingClientRect();
+  knob.style.transform = `translate(${to * r.width * 0.35}px,${-av * r.height * 0.35}px)`;
+  consigne = moteurs(av, to);
+});
+function arreterTilt(){ tilt = false; $("btnTilt").classList.remove("on"); $("btnTilt").textContent = "Pencher le tél."; }
+$("btnTilt").onclick = () => {
+  if (tilt) { arreterTilt(); arreterJoy(); envoyer("M,0,0"); return; }
+  tilt = true; zero = null; consigne = "M,0,0";
+  $("btnTilt").classList.add("on"); $("btnTilt").textContent = "Pencher : actif";
+  demarrerEntretien();
+};
+
+// ---------- Boutons ----------
+function toutArreter(){
+  arreterTilt(); arreterJoy(); arreterLecture(); clearInterval(test);
+  file = []; dernierM = null;
+  envoyer("S");
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+$("btnCo").onclick = connecter;
+$("btnStop").onclick = toutArreter;
+$("btnStop2").onclick = toutArreter;
+$("btnZero").onclick = () => { envoyer("Z"); intrusionsVues = 0; $("tIntr").textContent = "0"; };
+function surlignerMode(m){ document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("on", +b.dataset.mode === m)); }
+document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { envoyer("P," + b.dataset.mode); surlignerMode(+b.dataset.mode); });
+document.querySelectorAll("[data-cmd]").forEach(b => b.onclick = () => envoyer(b.dataset.cmd));
+
+// Tests des roues : 1 seconde, avec les réglages actuels
+let test = null;
+document.querySelectorAll("[data-test]").forEach(b => b.onclick = () => {
+  clearInterval(test);
+  const t = b.dataset.test;
+  const cmd = t === "g" ? regler(40, 0) : t === "d" ? regler(0, 40) : moteurs(1, 0, 40);
+  let n = 0;
+  envoyer(cmd);
+  test = setInterval(() => { if (++n >= 4) { clearInterval(test); envoyer("M,0,0"); } else envoyer(cmd); }, 300);
+});
+
+// Émotions (aperçu de l'écran du robot)
+const EMOS = [
+  ["Content", ".....|.#.#.|.....|#...#|.###."], ["Triste", ".....|.#.#.|.....|.###.|#...#"],
+  ["Fâché", "#...#|.#.#.|.....|#####|#.#.#"], ["Surpris", ".#.#.|.....|..#..|.#.#.|..#.."],
+  ["Cœur", ".#.#.|#####|#####|.###.|..#.."], ["Dort", ".....|##.##|.....|.###.|....."],
+  ["Pirate", ".###.|#.#.#|#####|.###.|.###."], ["OK", ".....|....#|...#.|#.#..|.#..."],
+  ["Perdu", ".....|.#.#.|.....|.#.#.|#.#.#"], ["Rigolo", "#...#|.....|#####|...##|...##"],
+  ["Fantôme", "#####|#.#.#|#####|#####|#.#.#"]
+];
+EMOS.forEach(([nom, motif], i) => {
+  const b = document.createElement("button"); b.className = "emo";
+  const mx = document.createElement("div"); mx.className = "mx";
+  motif.replace(/\|/g, "").split("").forEach(c => { const p = document.createElement("i"); if (c === "#") p.className = "l"; mx.appendChild(p); });
+  const s = document.createElement("small"); s.textContent = nom;
+  b.append(mx, s); b.onclick = () => envoyer("E," + i);
+  $("emos").appendChild(b);
+});
+
+// Message (sans accents : l'écran de la micro:bit ne les affiche pas)
+const sansAccents = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\x20-\x7e]/g, "");
+function message(t){ t = sansAccents(t.replace(/[,\n]/g, " ")).trim().slice(0, 30); if (t) { envoyer("T," + t); log("Message : " + t); } }
+$("fTxt").onsubmit = (e) => { e.preventDefault(); message($("txt").value); $("txt").value = ""; };
+["Bonjour", "Coucou", "Je t'aime", "Bravo", "Au revoir"].forEach(t => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.onclick = () => message(t); $("puces").appendChild(b);
+});
+
+// ---------- Chorégraphie ----------
+let enregistrement = null, lecture = null;
+function chargerChore(){ try { return JSON.parse(localStorage.getItem("qbitChore") || "null"); } catch (e) { return null; } }
+function infoChore(){
+  const c = chargerChore();
+  $("recInfo").textContent = c && c.length ? "En mémoire : " + (c[c.length - 1][0] / 1000).toFixed(1) + " s de mouvements." : "Appuie sur Enregistrer, pilote le robot, puis reviens appuyer sur Terminer.";
+}
+$("btnRec").onclick = () => {
+  if (!enregistrement) {
+    arreterLecture();
+    enregistrement = []; enregistrement.t0 = performance.now();
+    $("btnRec").classList.add("on"); $("btnRec").textContent = "Terminer";
+    onglet("piloter");
+  } else {
+    const c = enregistrement.slice(); c.push([performance.now() - enregistrement.t0, "M,0,0"]);
+    enregistrement = null;
+    try { localStorage.setItem("qbitChore", JSON.stringify(c)); } catch (e) {}
+    $("btnRec").classList.remove("on"); $("btnRec").textContent = "Enregistrer";
+    infoChore();
+  }
+};
+function arreterLecture(){ if (lecture) { lecture.forEach(clearTimeout); lecture = null; } $("btnPlay").classList.remove("on"); $("btnLoop").classList.remove("on"); }
+function jouer(boucle){
+  const c = chargerChore(); if (!c || !c.length) { infoChore(); return; }
+  arreterLecture();
+  lecture = c.map(([t, cmd]) => setTimeout(() => envoyer(cmd), t));
+  $(boucle ? "btnLoop" : "btnPlay").classList.add("on");
+  lecture.push(setTimeout(() => { if (boucle && lecture) jouer(true); else arreterLecture(); }, c[c.length - 1][0] + 300));
+}
+$("btnPlay").onclick = () => lecture ? arreterLecture() : jouer(false);
+$("btnLoop").onclick = () => lecture ? arreterLecture() : jouer(true);
+infoChore();
+
+// Sécurité : si l'appli passe en arrière-plan, on arrête le robot
+document.addEventListener("visibilitychange", () => { if (document.hidden && connecte) toutArreter(); });
+})();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
