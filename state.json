@@ -1,0 +1,64 @@
+{
+ "heure": "2027-01-02T08:00:00Z",
+ "vus": {},
+ "jour": "2027-01-02",
+ "dlJour": {
+  "assistant-ia": 0,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 116,
+  "Navigateur": 9,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11,
+  "stream-deck": 0,
+  "galerie": 8,
+  "fanfic-hub": 6,
+  "manga-scan": 7
+ },
+ "dl": {
+  "assistant-ia": 0,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 116,
+  "Navigateur": 9,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11,
+  "stream-deck": 0,
+  "galerie": 8,
+  "fanfic-hub": 6,
+  "manga-scan": 7
+ },
+ "tableau": "1582077421967122472",
+ "tableauHook": "1582077007502639159",
+ "dlSemaine": {
+  "assistant-ia": 0,
+  "stream_deck": 2,
+  "Galerie": 13,
+  "Gestionnaire-de-fichiers-android": 116,
+  "Navigateur": 9,
+  "Manga-scan": 5,
+  "Microsoft-store-dev": 11,
+  "stream-deck": 0,
+  "galerie": 5,
+  "fanfic-hub": 4,
+  "manga-scan": 5
+ },
+ "attente": {
+  "pages": {},
+  "dl": {}
+ },
+ "activiteHeure": "2027-01-01T12:00:00Z",
+ "versions": {
+  "assistant-ia": 480682732,
+  "stream_deck": 453603933,
+  "Galerie": 468030832,
+  "Gestionnaire-de-fichiers-android": 468479142,
+  "Navigateur": 447678884,
+  "Manga-scan": 436747263,
+  "Microsoft-store-dev": 478063033,
+  "galerie": 500152875,
+  "fanfic-hub": 500187022,
+  "manga-scan": 500151533
+ },
+ "bilan": "2026-12-28"
+}
