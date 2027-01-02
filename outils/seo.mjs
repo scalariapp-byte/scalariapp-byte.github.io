@@ -48,6 +48,7 @@ const PAGES = {
   'kalvessor.html': { image: SITE + 'assets/og/kalvessor.jpg', titre: 'Kalvessor · cercle privé famille et équipe, auto-hébergé · MyBlackWhite', desc: 'Kalvessor, appli Android gratuite : discussions, carte, agenda et notes pour ta famille ou ton équipe, sur ton propre serveur (Raspberry Pi, PC ou Firebase).', type: 'article',
     jsonld: { '@context': 'https://schema.org', '@graph': [{ '@type': 'MobileApplication', name: 'Kalvessor', operatingSystem: 'Android', applicationCategory: 'CommunicationApplication', offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' }, publisher: ORGA, url: SITE + 'kalvessor.html' }, fil(['Applis', 'applis.html'], ['Kalvessor', 'kalvessor.html'])] } },
   'videos.html': { titre: 'Vidéos MyBlackWhite · présentations et tutos', desc: 'Les vidéos YouTube et TikTok de MyBlackWhite : présentations des applis et tutos pas à pas.' },
+  'limpide/index.html': { image: SITE + 'assets/og/limpide.jpg', titre: "Essayer Limpide en ligne · MyBlackWhite", desc: "Essaie Limpide dans ton navigateur : un bureau Windows avec un Dock, des thèmes et ses applis, en plein écran et sans rien installer." },
   'demo/index.html': { titre: "Essayer Assistant IA en ligne · MyBlackWhite", desc: "Essaie Assistant IA dans ton navigateur : projets, journal, Claude Code et équipe d'IA locales, avec des données d'exemple." },
 };
 
@@ -153,7 +154,7 @@ visites('TOTAL').then(n => document.getElementById('st-visites').textContent = n
 
 // 4. sitemap.xml et robots.txt
 const jour = new Date().toISOString().slice(0, 10);
-const urls = ['', 'applis.html', 'kalvessor.html', 'videos.html', 'tutos.html', 'stats.html', 'demo/', ...apps.map(fichierApp), ...TUTOS.map(u => u.slug + '.html')];
+const urls = ['', 'applis.html', 'kalvessor.html', 'videos.html', 'tutos.html', 'stats.html', 'demo/', 'limpide/', ...apps.map(fichierApp), ...TUTOS.map(u => u.slug + '.html')];
 ecrire('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `<url><loc>${SITE}${u}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 ecrire('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n`);
 console.log(`${apps.length} fiches, ${urls.length} URL dans le sitemap.`);

@@ -59,6 +59,7 @@ Site statique : HTML, CSS et JavaScript, sans compilation.
 - **`appli-<id>.html`** : Une page par appli, générée automatiquement
 - **`tuto-*.html`** : Les tutos
 - **`demo/`** : Aperçu d'Assistant IA avec des données d'exemple
+- **`limpide/`** : Simulation du bureau Limpide, toujours en paysage, avec plein écran (`simu.js`, `simu.css`, thèmes et icônes dans `donnees.js`)
 - **`qbit-pilote/`** : L'appli Qbit Pilote
 - **`outils/`** : Scripts de génération et statistiques Discord
 - **`DESIGN.md`, `PRODUCT.md`** : Règles de style et de contenu

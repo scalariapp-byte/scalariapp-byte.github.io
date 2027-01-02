@@ -15,6 +15,14 @@ window.APPS = [
   ecran: '<img src="demo/apercu.webp" alt="Aperçu d\'Assistant IA">'
 },
 {
+  id: 'limpide', repo: 'logiciels-windows', dossier: 'limpide', apk: 'Limpide.zip', nom: 'Limpide', type: 'windows', lang: 'C#', a: '#9aa4b2', a2: '#e0262b',
+  court: "Un bureau plus beau et plus calme pour Windows, avec un Dock et des touches en relief.",
+  desc: "Limpide remplace la barre des tâches par une barre des menus et un Dock, coupe les pubs de Windows et réunit les petites applis utiles : fichiers, navigateur, météo, agenda. Un seul programme léger, et tout se remet comme avant.",
+  points: ["Dock, recherche et centre de notifications", "Thèmes complets et éclairage des touches au choix", "Coupe les pubs, Bing et Copilot dans Windows", "Nettoie le PC et répare les problèmes courants", "Explorateur, navigateur, météo et agenda inclus"],
+  demo: 'limpide/', telecharger: true, forme: 'fen',
+  ecran: '<img src="limpide/apercu.webp" alt="Le bureau de Limpide">'
+},
+{
   id: 'kalvessor', tuto: 'tuto-groupe-famille-prive.html', nom: 'Kalvessor', type: 'android', lang: 'Kotlin', a: '#f97316', a2: '#fb923c', page: 'kalvessor.html',
   court: "Ta famille ou ton équipe dans une seule appli privée : discussions, carte, agenda et notes.",
   desc: "Kalvessor (Cercle) est une appli privée pour un petit groupe : on discute, on voit où sont les autres, on partage un agenda et des notes. Tout reste sur ton propre serveur.",
